@@ -1,6 +1,6 @@
 # Pomiar
 
-Zdjęcia z miarką, szkice i notatki → opis pomiaru w JSON → interaktywny model 3D, OBJ z materiałami do PRO100 i opcjonalnie arkusze A3.
+Zdjęcia z miarką, szkice i notatki → opis pomiaru w JSON → interaktywny model 3D, OBJ z materiałami do PRO100 i opcjonalnie arkusze A4.
 
 **[Pobierz demonstracyjny HTML](https://github.com/Tomaszconiemasz/Pomiar/raw/refs/heads/main/examples/demo.html)** i otwórz go lokalnie w przeglądarce z WebGL. Przykład jest fikcyjny. Plik po pobraniu działa bez sieci.
 
@@ -19,7 +19,7 @@ Przy pierwszym uruchomieniu uv pobiera potrzebne zależności oraz w razie potrz
 1. Utwórz prywatny katalog `input` i umieść tam zdjęcia, szkice, film lub notatki. Wybierz agenta, który może odczytywać Twoje formaty i uruchamiać polecenia. Sprawdź zasady przetwarzania danych wybranego dostawcy przed przekazaniem materiałów klientów.
 2. Otwórz repozytorium w narzędziu AI. Wklej polecenie
 
-> Przeczytaj AGENTS.md i WORKFLOW.md. Wykonaj pomiar z input, zapisz pomiar.json, wygeneruj HTML i PRO100. Przygotuj też PDF A3. Wypisz braki i miejsca do sprawdzenia.
+> Przeczytaj AGENTS.md i WORKFLOW.md. Wykonaj pomiar z input, zapisz pomiar.json, wygeneruj HTML i PRO100. Przygotuj też PDF A4. Wypisz braki i miejsca do sprawdzenia.
 
 3. Sprawdź raport i pomiary. Wprowadź korekty w JSON i powtórz eksport bez ponownego analizowania zdjęć.
 
@@ -36,7 +36,7 @@ Katalog wynikowy jest domyślnie nazwany `output`. Kolejne uruchomienie zastępu
 
 - **Pomiar.html** zawiera model i wszystkie dane potrzebne do podglądu. Kliknij instalację, aby zobaczyć odległości od boków, podłogi i sufitu. W ustawieniach wybierz środek lub brzeg, zakres wymiarów i dodatkową krawędź odniesienia. Pomiar dotyczy elementów przypisanych do tej samej ściany.
 - **Pomiar.obj i Pomiar.mtl** trzymaj razem. W PRO100 wybierz Plik → Import → Model 3D, otwórz OBJ, ustaw mm i rozdzielenie brył po materiale. Każda bryła otrzymuje własny materiał. Sprawdź skalę na znanym wymiarze. Podłoga jest tylko w HTML. W OBJ gotowa posadzka wypada na wysokości zero. Kolory są płaskie, a linie wymiarowe pozostają w HTML.
-- **Pomiar.pdf** zawiera widoki ścian i tabele w mm na A3. Nie odczytuj wymiarów linijką z wydruku.
+- **Pomiar.pdf** zawiera widoki ścian i tabele w mm na A4. Nie odczytuj wymiarów linijką z wydruku.
 
 ## Zakres i rozwój
 
@@ -44,7 +44,7 @@ Wersja 1 obsługuje prostokątne bryły, pionowe ściany równoległe do osi, pr
 
 - [Instrukcja dla AI i konwencja geometrii](WORKFLOW.md) oraz [schemat v1](schema.json)
 - `model.py` waliduje i przelicza wymiary, `exporters.py` generuje pliki, `viewer/` zawiera interfejs. Dodając format wyjściowy, użyj wyniku build i dodaj opcję w pomiar.py. Zmiany niezgodne z formatem danych wymagają nowego numeru wersji i migracji.
-- Testy uruchom poleceniem `uv run --with jsonschema python -m unittest discover -s tests`. Po zmianie szablonu wygeneruj ponownie demonstracyjny HTML wyłącznie z demo.json.
+- Testy uruchom poleceniem `uv run --with jsonschema --with reportlab --with pypdf python -m unittest discover -s tests`. Po zmianie szablonu wygeneruj ponownie demonstracyjny HTML wyłącznie z demo.json.
 
 Materiały robocze i wyniki są domyślnie ignorowane przez Git. Podgląd zawiera nazwy, notatki i geometrię. Nie umieszczaj tam danych identyfikujących klienta.
 

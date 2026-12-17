@@ -73,7 +73,7 @@ def pro100(out, rows):
 
 def pdf(out, project):
     from reportlab.pdfgen.canvas import Canvas
-    from reportlab.lib.pagesizes import A3, landscape
+    from reportlab.lib.pagesizes import A4, landscape
     from reportlab.pdfbase import pdfmetrics
     from reportlab.pdfbase.ttfonts import TTFont
     from model import COLORS
@@ -89,9 +89,9 @@ def pdf(out, project):
             "PDF wymaga Arial lub DejaVu Sans. Sprawdź listę faces w exporters.py."
         )
     pdfmetrics.registerFont(TTFont("Body", font))
-    c = Canvas(str(out / "Pomiar.pdf"), pagesize=landscape(A3))
+    c = Canvas(str(out / "Pomiar.pdf"), pagesize=landscape(A4))
 
-    def text(x, y, value, size=12):
+    def text(x, y, value, size=10):
         c.setFillColor("#173b38")
         c.setFont("Body", size)
         c.drawString(x, y, str(value))
@@ -99,47 +99,56 @@ def pdf(out, project):
     for room in project["rooms"]:
         for wall in room["walls"]:
             W, H = wall["width"], wall["height"]
-            scale = min(610 / W, 575 / H)
+            scale = min(370 / W, 400 / H)
             parts = wall.get("openings", []) + wall.get("items", [])
             for start in range(0, max(1, len(parts)), 17):
-                text(45, 780, room["name"] + "  /  " + wall["name"], 16)
+                title = room["name"] + "  /  " + wall["name"]
                 text(
-                    45,
-                    742,
+                    30,
+                    550,
+                    title,
+                    min(17, 780 / pdfmetrics.stringWidth(title, "Body", 1)),
+                )
+                text(
+                    30,
+                    521,
                     f"{W} × {H} mm   |   grubość {wall['depth']} mm"
                     + ("   *" if wall["estimated"] else ""),
-                    20,
+                    14,
                 )
                 c.setStrokeColor("#305450")
-                c.rect(45, 110, W * scale, H * scale)
-                text(690, 704, "Element / wymiar w mm")
+                base = 485 - H * scale
+                c.rect(30, base, W * scale, H * scale)
+                text(420, 491, "Element / wymiar w mm")
+                c.setLineWidth(0.5)
+                c.line(420, 485, 812, 485)
                 keys = ["left", "bottom", "width", "height", "depth"]
                 for j, label in enumerate(["Lewo", "Dół", "Szer.", "Wys.", "Gł."]):
-                    text(890 + j * 54, 704, label, 10)
+                    text(580 + j * 47, 491, label, 9)
                 for idx, p in enumerate(parts[start : start + 17], start + 1):
-                    x, y = 45 + p["left"] * scale, 110 + p["bottom"] * scale
+                    x, y = 30 + p["left"] * scale, base + p["bottom"] * scale
                     c.setFillColor("#" + COLORS.get(p.get("kind"), "e2e8eb"))
                     c.rect(x, y, p["width"] * scale, p["height"] * scale, fill=1)
-                    text(x + 2, y + 2, idx, 9)
-                    row = 680 - 32 * (idx - start - 1)
+                    text(min(x + 1, 396), min(y + 1, 483), idx, 8)
+                    row = 466 - 24 * (idx - start - 1)
                     label = (
                         f"{idx}. "
                         + p.get("name", "Otwór")
                         + (" *" if p.get("estimated") else "")
                     )
                     text(
-                        690,
+                        420,
                         row,
                         label,
-                        min(11, 190 / pdfmetrics.stringWidth(label, "Body", 1)),
+                        min(10, 151 / pdfmetrics.stringWidth(label, "Body", 1)),
                     )
                     for j, key in enumerate(keys):
-                        text(890 + j * 54, row, p.get(key, "—"), 10)
+                        text(580 + j * 47, row, p.get(key, "—"), 9)
                 text(
-                    45,
-                    55,
+                    30,
+                    32,
                     "Lewo i dół mierzone do krawędzi elementu.   * Wartość szacowana.   Przed wykonaniem sprawdź na miejscu.",
                 )
-                text(1100, 55, c.getPageNumber())
+                text(790, 32, c.getPageNumber())
                 c.showPage()
     c.save()

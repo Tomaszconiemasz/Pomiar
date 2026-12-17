@@ -1,16 +1,30 @@
 import json
+from pypdf import PdfReader
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from jsonschema import ValidationError
 from model import build
-from exporters import viewer, pro100
+from exporters import viewer, pro100, pdf
 
 
 class Tests(unittest.TestCase):
     def setUp(self):
         self.p = json.loads(Path("examples/demo.json").read_text(encoding="utf8"))
         self.wall = self.p["rooms"][0]["walls"][0]
+
+    def test_pdf_a4(self):
+        with TemporaryDirectory() as tmp:
+            pdf(Path(tmp), self.p)
+            pages = PdfReader(Path(tmp) / "Pomiar.pdf").pages
+            self.assertEqual(len(pages), 4)
+            for page in pages:
+                self.assertAlmostEqual(
+                    float(page.mediabox.width) * 25.4 / 72, 297, places=2
+                )
+                self.assertAlmostEqual(
+                    float(page.mediabox.height) * 25.4 / 72, 210, places=2
+                )
 
     def test_directions(self):
         for direction, expected in [

@@ -21,7 +21,7 @@ def main():
         if not stream.isatty():
             stream.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(
-        description="Pomiar — HTML, OBJ + MTL i opcjonalnie PDF A3"
+        description="Pomiar — HTML, OBJ + MTL i opcjonalnie PDF A4"
     )
     parser.add_argument("input", type=Path)
     parser.add_argument("-o", "--output", type=Path, default=Path("output"))
