@@ -1,0 +1,156 @@
+<style>
+#meter{border:0;border-radius:16px;background:#f8f6f0;color:#272923;width:min(960px,95vw);max-height:95dvh;padding:18px;box-shadow:0 12px 55px #102f3940}
+#meter::backdrop{background:#102f3966}
+#meter section{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+#meter select{width:100%;min-width:0;max-width:100%;font:inherit;border:1px solid #d7d2c8;padding:8px;border-radius:7px;background:white;color:inherit}
+#meter label{display:grid;gap:4px;flex:1;min-width:min(210px,100%);font-size:13px}
+#meter svg{width:100%;height:clamp(240px,48dvh,580px);display:block}
+#meter rect[data-id]{cursor:pointer}
+#meter rect[data-id]:hover{stroke:#d75214;stroke-width:16}
+#values{display:flex;flex-wrap:wrap;background:white;border-radius:9px;padding:10px;gap:12px;justify-content:space-around}
+#values div{display:grid;gap:3px;text-align:center;font-size:13px}
+#meter p{margin:8px 0}
+#custom{color:#9e3b10;font-weight:600}
+@media(max-width:600px){#meter{padding:10px}#meter label{min-width:100%}#values{display:grid;grid-template-columns:1fr 1fr}#meter svg{height:33dvh}}
+
+#meter [hidden]{display:none!important}
+#meter .options{margin:10px 0;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+#meter .options label{display:flex;min-width:0;flex:none;align-items:center;padding:5px 8px;background:#fff;border-radius:6px;cursor:pointer}
+#meter input{accent-color:#974728}
+#meter .options select{width:auto;margin-left:auto}
+#meter summary{cursor:pointer;font-size:13px;color:#974728;padding:5px 0}
+#meter .drawing{display:flex;align-items:center;justify-content:center;gap:12px}
+#meter #scheme{min-width:0;height:clamp(210px,39dvh,520px)}
+#meter #detail{flex:0 0 30%;max-width:260px;height:auto;background:white;border-radius:9px}
+#values:empty{display:none}
+#values .dimension{color:#a44015}
+#remarks{line-height:1.45}
+@media(max-width:650px){
+#meter .drawing{flex-direction:column;gap:4px}
+#meter #detail{flex:auto;width:170px}
+#meter #scheme{height:30dvh}
+#meter .options select{margin-left:0}
+#meter section:first-child{position:sticky;top:-10px;background:#f8f6f0;z-index:1;padding:5px 0}
+}
+</style>
+<dialog id="meter">
+<section><b>Miarka · widok na wprost</b><button onclick="meter.close()">Wróć do 3D</button></section>
+<section><label>Ściana<select id="wallPick"></select></label><label>Element<select id="partPick"></select></label><label>Mierz do<select id="modePick"><option>Środka elementu</option><option>Najbliższego brzegu</option><option>Dalszego brzegu</option></select></label></section>
+<div class="options">
+<label><input type="checkbox" id="positionOn" checked>Położenie</label>
+<label><input type="checkbox" id="sizeOn" checked>Wymiary elementu</label>
+<select id="layoutPick" aria-label="Sposób prezentacji"><option>Rysunek i tabela</option><option>Tylko rysunek</option><option>Tylko tabela</option></select>
+</div>
+<details><summary>Wybierz widoczne odległości i wymiary</summary><div class="options" id="fields"></div></details>
+<div class="drawing" id="drawing"><svg id="scheme" aria-label="Widok ściany z wymiarami"></svg>
+<svg id="detail" viewBox="0 0 260 210" aria-label="Schemat wybranego elementu"></svg></div>
+<div id="values"></div>
+<p id="edgeRow"><label>Zmierz dodatkowo od krawędzi<select id="edgePick"></select></label></p>
+<div id="custom"></div><small id="remarks"></small>
+</dialog>
+<script>
+const titleOf=i=>data[i][0],mm=n=>String(n).replace('.',',')+' mm'
+const wallFor=i=>walls.findIndex(w=>w[5].includes(i))
+function localBox(i){
+ const [,axis,origin]=walls[wallPick.selectedIndex],r=data[i],j=Math.abs(axis),w=r[j+3]
+ return [axis>0?r[j]-origin:origin-r[j]-w,r[3],w,r[6]]
+}
+walls.forEach(w=>wallPick.add(new Option(w[0]+' · '+mm(w[3]))))
+function measure(i,openPanel=true){
+ let index=wallFor(i)
+ if(index<0){index=walls.findIndex(w=>data[w[5][0]][9]==zone);if(index<0)index=0}
+ wallPick.selectedIndex=index
+ const ids=walls[index][5]
+ partPick.replaceChildren(...ids.map(id=>new Option(titleOf(id),id)))
+ if(ids.includes(i))partPick.value=i
+ if(reading?.i!==+partPick.value)changePart()
+ if(openPanel&&!meter.open)meter.showModal()
+}
+let refs=[]
+function changePart(){
+ refs=[]
+ for(let id of walls[wallPick.selectedIndex][5]){
+ if(id==partPick.value)continue
+ let [x,y,w,h]=localBox(id)
+ ;[x,x+w,y,y+h].forEach((value,k)=>refs.push([k<2,value,titleOf(id)+' · '+['lewa','prawa','dolna','górna'][k]+' krawędź',id]))
+ }
+ edgePick.replaceChildren(new Option('Wybierz krawędź na liście',-1),...refs.map((r,j)=>new Option(r[2],j)))
+ paint()
+}
+const captions=['Od lewej','Od prawej','Od podłogi','Od sufitu','Szerokość','Wysokość','Głębokość']
+const checks=captions.map(name=>{
+ const label=document.createElement('label'),box=document.createElement('input')
+ box.type='checkbox';box.checked=true;label.append(box,name);fields.append(label);return box
+})
+const settings=[positionOn,sizeOn,...checks]
+const prefKey='pomiar.miarka.v1'
+try{
+ const pref=JSON.parse(localStorage.getItem(prefKey))
+ if(pref){settings.forEach((box,k)=>box.checked=pref.flags[k]);layoutPick.selectedIndex=pref.layout;modePick.selectedIndex=pref.mode}
+}catch{}
+function saveView(){
+ try{localStorage.setItem(prefKey,JSON.stringify({flags:settings.map(box=>box.checked),layout:layoutPick.selectedIndex,mode:modePick.selectedIndex}))}catch{}
+ paint()
+}
+function paint(){
+ const [,axis,origin,W,H,ids]=walls[wallPick.selectedIndex],i=+partPick.value,[x,y,w,h]=localBox(i),mode=modePick.selectedIndex
+ const dist=(a,b,q)=>Math.abs(q-[a+b/2,q<a+b/2?a:a+b,q<a+b/2?a+b:a][mode])
+ let l=dist(x,w,0),r=dist(x,w,W),b=dist(y,h,0),t=dist(y,h,H)
+ const depth=data[i][Math.abs(axis)===2?7:5]
+ const dim=[l,r,b,t,w,h,depth]
+ const enabled=k=>checks[k].checked&&(k<4?positionOn:sizeOn).checked
+ const diagram=layoutPick.selectedIndex!==2,table=layoutPick.selectedIndex!==1
+ drawing.hidden=!diagram
+ edgeRow.hidden=!positionOn.checked
+ modePick.disabled=!positionOn.checked
+ checks.forEach((box,k)=>box.disabled=!(k<4?positionOn:sizeOn).checked)
+ const depthEstimated=data[i][10]
+ const number=k=>(k===6&&depthEstimated?'≈ ':'')+mm(dim[k])
+ values.innerHTML=table?captions.map((n,k)=>enabled(k)?'<div class="'+(k>=4?'dimension':'')+'">'+n+'<b>'+number(k)+'</b></div>':'').join(''):''
+ detail.toggleAttribute('hidden',![4,5,6].some(enabled))
+ detail.innerHTML=`<g fill="#a44015" text-anchor="middle" font-size="14" font-weight="600">
+ <text x="130" y="21" fill="#576765" font-size="12">Detal bez skali</text>
+ <g stroke="#a44015" stroke-width="1.5" fill="#${data[i][1]}">
+ <path d="M56 95l44 -36h116l-44 36Z" fill-opacity=".4"/>
+ <path d="M172 95l44 -36v82l-44 36Z" fill-opacity=".7"/>
+ <rect x="56" y="95" width="116" height="82"/></g>
+ ${enabled(4)?'<text x="114" y="197">↔ '+number(4)+'</text>':''}
+ ${enabled(5)?'<text transform="translate(40 136) rotate(-90)">↔ '+number(5)+'</text>':''}
+ ${enabled(6)?'<text x="157" y="48">Gł. '+number(6)+'</text>':''}</g>`
+ const pad=420
+ scheme.setAttribute('viewBox',[-pad,-pad,W+2*pad,H+2*pad].join(' '))
+ let svg='<rect width="'+W+'" height="'+H+'" fill="white" stroke="#68827e" stroke-width="12"/>'
+ for(let id of [...ids.filter(j=>j!==i),i]){
+ let [u,v,p,q]=localBox(id)
+ svg+='<rect data-id="'+id+'" x="'+u+'" y="'+(H-v-q)+'" width="'+p+'" height="'+q+'" fill="#'+data[id][1]+'" stroke="'+(id===i?'#be4105':'#526674')+'" stroke-width="'+(id===i?17:5)+'"><title>'+titleOf(id).replaceAll('&','&amp;').replaceAll('<','&lt;')+'</title></rect>'
+ }
+ function line(x1,y1,x2,y2,c='#296259',dash=false){
+ svg+='<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="'+c+'" stroke-width="9" pointer-events="none" '+(dash?'stroke-dasharray="24 17"':'')+'/>'
+ }
+ function label(u,v,n,rot=0){
+ svg+='<text transform="translate('+u+' '+v+') rotate('+rot+')" fill="#224d48" text-anchor="middle" font-size="128" font-weight="600">'+mm(n)+'</text>'
+ }
+ if(enabled(0)){let u=l,v=-130
+ line(0,v,u,v);line(u,v,u,H-y-h/2,undefined,true);line(u,v-40,u,v+40);label(Math.max(260,u/2),v-42,l)
+ }
+ if(enabled(1)){ line(W,H+130,W-r,H+130);line(W-r,H+130,W-r,H-y-h/2,undefined,true);line(W-r,H+90,W-r,H+170);label(Math.min(W-260,W-r/2),H+290,r)}
+ if(enabled(2)){ line(-130,H,-130,H-b);line(-130,H-b,x+w/2,H-b,undefined,true);line(-170,H-b,-90,H-b);label(-180,Math.min(H-260,H-b/2),b,-90)}
+ if(enabled(3)){ line(W+130,0,W+130,t);line(W+130,t,x+w/2,t,undefined,true);line(W+90,t,W+170,t);label(W+280,Math.max(260,t/2),t,-90)}
+ let ref=positionOn.checked&&refs[edgePick.value]
+ custom.textContent=''
+ if(ref){
+ let [horizontal,q,name]=ref
+ if(horizontal)line(q,0,q,H,'#c24a12');else line(0,H-q,W,H-q,'#c24a12')
+ custom.textContent=name+' · '+(horizontal?'w poziomie ':'w pionie ')+mm(horizontal?dist(x,w,q):dist(y,h,q))
+ }
+ reading={i,axis,W,H,x,y,w,h,dim,enabled,number,ref,dist}
+ setButtons();overlay()
+ scheme.innerHTML=svg
+ remarks.textContent=[!captions.some((_,k)=>enabled(k))?'Włącz wybrane odległości lub wymiary, żeby zobaczyć liczby.':'',enabled(6)?'Głębokość bryły prostopadle do ściany. ≈ oznacza wartość umowną lub szacowaną.':'',enabled(3)?'Wysokość sufitu jest robocza.':'',mode===0&&positionOn.checked?'Środek oznacza środek obrysu.':'',data[i][8],ref&&ref[3]!=null?data[ref[3]][8]:''].filter(Boolean).join(' · ')
+}
+scheme.onclick=t=>{if(t.target.dataset.id){partPick.value=t.target.dataset.id;changePart()}}
+wallPick.onchange=()=>measure(walls[wallPick.selectedIndex][5][0])
+partPick.onchange=changePart
+edgePick.onchange=paint
+for(const control of [...settings,layoutPick,modePick])control.onchange=saveView
+</script>

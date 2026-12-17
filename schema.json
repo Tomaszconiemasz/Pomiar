@@ -1,0 +1,24 @@
+{
+ "$schema":"https://json-schema.org/draft/2020-12/schema",
+ "type":"object","additionalProperties":false,"required":["version","rooms"],
+ "properties":{"version":{"const":1},"rooms":{"type":"array","minItems":1,"items":{"$ref":"#/$defs/room"}}},
+ "$defs":{
+ "name":{"type":"string","minLength":1,"maxLength":48,"pattern":"^[^<>\\r\\n]+$"},
+ "length":{"type":"number","exclusiveMinimum":0,"maximum":30000},
+ "point":{"type":"number","minimum":-30000,"maximum":30000},
+ "offset":{"type":"number","minimum":0,"maximum":30000},
+ "room":{"type":"object","additionalProperties":false,"required":["name","walls"],"properties":{
+ "name":{"$ref":"#/$defs/name"},
+ "floors":{"type":"array","items":{"type":"array","minItems":4,"maxItems":4,"prefixItems":[{"$ref":"#/$defs/point"},{"$ref":"#/$defs/point"},{"$ref":"#/$defs/length"},{"$ref":"#/$defs/length"}]}},
+ "walls":{"type":"array","minItems":1,"items":{"$ref":"#/$defs/wall"}}}},
+ "wall":{"type":"object","additionalProperties":false,"required":["name","x","z","direction","width","height","depth","source","estimated"],"properties":{
+ "name":{"$ref":"#/$defs/name"},"x":{"$ref":"#/$defs/point"},"z":{"$ref":"#/$defs/point"},"direction":{"enum":["+x","-x","+z","-z"]},
+ "width":{"$ref":"#/$defs/length"},"height":{"$ref":"#/$defs/length"},"depth":{"$ref":"#/$defs/length"},
+ "source":{"type":"string","minLength":1},"estimated":{"type":"boolean"},
+ "openings":{"type":"array","items":{"$ref":"#/$defs/rect"}},
+ "items":{"type":"array","items":{"$ref":"#/$defs/item"}}}},
+ "rect":{"type":"object","required":["left","bottom","width","height"],"properties":{"left":{"$ref":"#/$defs/offset"},"bottom":{"$ref":"#/$defs/offset"},"width":{"$ref":"#/$defs/length"},"height":{"$ref":"#/$defs/length"}}},
+ "item":{"allOf":[{"$ref":"#/$defs/rect"}],"unevaluatedProperties":false,"required":["name","kind","depth","source","estimated"],"properties":{
+ "name":{"$ref":"#/$defs/name"},"kind":{"enum":["electric","water","hot","drain","vent","fixture","other"]},"depth":{"$ref":"#/$defs/length"},"estimated":{"type":"boolean"},"source":{"type":"string","minLength":1},"note":{"type":"string","maxLength":180}}}
+ }
+}

@@ -1,0 +1,227 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Pomiar</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#272923;--light:#fcfbf7;--rust:#aa492a;--rule:#28241820;--muted:#706f65;--shadow:0 6px 24px #44321a10,0 1px 3px #44321a10}
+body{margin:0;color:var(--ink);background:var(--light);font:14px -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;height:100dvh;display:grid;grid-template:72px minmax(0,1fr) / 244px 1fr}
+button,select{cursor:pointer;font:inherit;color:inherit;border:none;border-radius:9px;padding:10px 12px;background:transparent;transition:background .16s}
+button:hover,select:hover{background:#eae7df}button:focus-visible,select:focus-visible{outline:2px solid var(--rust)}
+button.active,.primary{color:white;background:var(--ink)}.primary:hover,button.active:hover{background:#41423a}
+header,nav,button,aside,footer,.dock,.line{display:flex;align-items:center}
+button{gap:9px;justify-content:center;white-space:nowrap;font-weight:500}
+svg.icon{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round;flex:none}
+header{grid-column:1/-1;border-bottom:1px solid var(--rule);padding:0 26px;gap:18px}
+.logo{width:37px;height:37px}.brand{font-size:21px;letter-spacing:-.8px;font-weight:600}.brand em{font-style:normal;color:var(--rust)}
+.line{gap:9px}.meta{color:var(--muted);border-left:1px solid var(--rule);padding:5px 18px;font-size:13px}
+.primary{margin-left:auto;padding:12px 18px}.primary svg{color:#f3be96}
+aside{flex-direction:column;align-items:stretch;padding:30px 16px 18px;border-right:1px solid var(--rule);overflow:auto}
+.eyebrow{font-size:10px;letter-spacing:1.9px;font-weight:600;text-transform:uppercase;color:var(--muted)}
+aside .eyebrow{margin:0 12px 14px}nav{gap:4px;flex-direction:column;align-items:stretch}
+nav button{justify-content:start;padding:14px;gap:14px}
+nav button.active,nav button.active:hover{background:#f2e7dc;color:#943e20;font-weight:600}
+nav button.active:after{content:'';margin-left:auto;width:6px;height:6px;border-radius:50%;background:var(--rust)}
+.pick{border-top:1px solid var(--rule);padding-top:24px;margin:22px 0}
+#quickPick{border:1px solid var(--rule);width:100%;font-size:13px;background:white;padding:12px 8px}
+.note{margin:auto 10px 0;color:var(--muted);font-size:12px;line-height:1.55}
+.note strong{display:block;color:var(--ink);font-weight:550;margin-bottom:4px}
+main{min-width:0;min-height:0;position:relative;overflow:hidden;background:radial-gradient(#78706020 .8px,transparent 1px) 0 0/19px 19px,radial-gradient(ellipse at 50% 40%,#faf9f4,#ebe8df)}
+canvas,#marks,#pins{position:absolute;inset:0;touch-action:none;width:100%;height:100%}canvas{cursor:grab}canvas:active{cursor:grabbing}
+#marks,#pins{z-index:1;pointer-events:none}
+#pins button{position:absolute;transform:translate(-50%,-100%);background:#fffefaed;box-shadow:var(--shadow);border:1px solid #fff9;border-radius:30px;font-size:12px;font-weight:550;padding:6px 11px;pointer-events:auto}
+#pins button:before{content:'';width:6px;height:6px;border-radius:50%;background:var(--rust)}
+#pins button:hover{background:var(--ink);color:white}
+.heading{position:absolute;left:4%;top:5%;pointer-events:none;z-index:2}
+.heading .eyebrow{display:flex;align-items:center;gap:9px;color:#885039}
+.heading .eyebrow:before{content:'';width:23px;border-top:1px solid}
+h1{font:normal clamp(30px,3.2vw,56px)/1.08 Georgia,serif;letter-spacing:-.045em;margin:10px 0}
+.tools,.dock,footer{position:absolute;z-index:3;gap:3px;background:#fffefaef;border:1px solid #fff;border-radius:15px;box-shadow:var(--shadow);padding:5px;backdrop-filter:blur(16px)}
+.tools{right:3%;top:5%;display:grid}.tools button{padding:10px}
+.dock,footer{bottom:6%;left:50%;transform:translateX(-50%);font-size:13px}
+.dock button{padding:11px 14px}.dock button+button{border-left:1px solid var(--rule)}
+footer{width:max-content;max-width:96%;flex-direction:column;bottom:3%;padding:10px}
+#controls3D{display:flex;flex-wrap:wrap;justify-content:center;gap:4px}
+[hidden]{display:none!important}
+#info{font-size:12px;line-height:1.4;padding:3px 8px;max-width:670px;text-align:center}
+.hint{position:absolute;bottom:1.7%;width:100%;text-align:center;pointer-events:none;font-size:11px;color:#68685e}
+#meter{font-size:14px}#meter button{background:var(--ink);color:white}
+@media(max-width:950px){
+body{grid-template:60px auto minmax(0,1fr)/100%}
+aside{flex-direction:row;padding:6px 10px;gap:8px;align-items:center;border-bottom:1px solid var(--rule)}nav{flex-direction:row}nav button{padding:10px;gap:6px;font-size:13px}nav button.active:after,.note,aside .eyebrow{display:none}.pick{margin:0;padding:0;border:0;min-width:155px}#quickPick{padding:8px}
+}
+@media(max-width:700px){
+header{padding:0 12px;gap:6px}.brand{font-size:17px}.logo{width:28px}.meta,.hint,nav .icon{display:none}.primary{font-size:12px;padding:10px}
+aside{display:block;padding:5px 8px}nav{overflow:auto;scrollbar-width:none}nav button{padding:9px 7px;font-size:12px}.pick{margin-top:5px}
+.heading{top:16px}.heading .eyebrow{font-size:9px}.tools{top:12px;padding:2px;grid-template-columns:repeat(2,1fr)}.tools button{padding:7px}.dock{bottom:16px}.dock button{padding:10px;font-size:12px;gap:6px}#pins button{font-size:10px;padding:4px 6px;gap:4px}
+#controls3D>*{font-size:11px;padding:6px}#info{font-size:11px}footer{padding:5px;bottom:8px}
+}
+@media(max-height:550px){.heading,.hint{display:none}.dock{bottom:6px}}
+</style>
+<header><svg class="logo" viewBox="0 0 40 40" fill="none" stroke="#262923" stroke-width="2.2"><path d="M3 12 20 3l17 9v17l-17 9-17-9zM3 12l17 9 17-9M20 21v17M11 16v9l9 5M11 16l17-9"/><path stroke="#b8512c" d="M27 18v8l10-5"/></svg><div class="brand">Pomiar</div><div class="meta">Inwentaryzacja mieszkania</div><button class="primary" data-icon="rule" onclick="measure(sel?.userData.i)">Zmierz odległość</button></header>
+<aside><div class="eyebrow">Pomieszczenia</div><nav id="rooms"></nav><div class="pick"><div class="eyebrow">Instalacje i detale</div><select id="quickPick" aria-label="Wybierz element w 3D"></select></div>
+<div class="note"><strong>Wymiary w milimetrach</strong>Pozycje od gotowej posadzki. Sprawdź wartości szacowane przed produkcją.</div></aside>
+<main id="stage"><div class="heading"><div class="eyebrow" id="viewName"></div><h1 id="roomName"></h1></div>
+<div class="tools"><button data-icon="plus" title="Powiększ" onclick="zoom*=1.24;draw()"></button><button data-icon="minus" title="Pomniejsz" onclick="zoom/=1.24;draw()"></button><button data-icon="reset" title="Resetuj widok" onclick="show(zone)"></button><button data-icon="pin" id="pinToggle" title="Pokaż lub ukryj nazwy" onclick="labelsOn=!labelsOn;draw()"></button></div>
+<svg id="marks" aria-label="Wymiary w 3D"></svg><div id="pins"></div>
+<div class="dock" id="dock"><button data-icon="cube" id="viewBtn" onclick="show(zone)">Widok 3D</button><button data-icon="plan" id="planBtn" onclick="topview()">Rzut z góry</button><button id="cut" onclick="low=!low;update()"></button></div>
+<div class="hint" id="hint">Przeciągnij, aby obrócić　 /　 Przewiń, aby przybliżyć　 /　 Kliknij element, aby zmierzyć</div>
+<footer hidden><div id="controls3D" hidden>
+<button id="posBtn">Położenie</button><button id="sizeBtn">Wymiary</button>
+<select id="mode3D" aria-label="Mierz do"><option>Do środka</option><option>Do bliższego brzegu</option><option>Do dalszego brzegu</option></select>
+<button onclick="focus3D()">Wycentruj</button><button onclick="measure(sel.userData.i)">Ustaw wymiary</button><button onclick="clearSelection();draw()">Ukryj pomiar</button></div><div class="line"><div id="info"></div><button id="closeInfo" onclick="clearSelection();draw()">Zamknij</button></div></footer></main>
+<script>/* LICENSE_TEXT */
+THREE_CODE
+</script><script>
+const data=DATA_JSON,T=THREE,s=new T.Scene(),r=new T.WebGLRenderer({antialias:true,alpha:true}),cam=new T.OrthographicCamera(-1,1,1,-1,1,110000),el=r.domElement;
+stage.append(el);r.setPixelRatio(Math.min(2,devicePixelRatio));
+s.add(new T.HemisphereLight(0xffffff,0xcbc4ba,2.14));let sun=new T.DirectionalLight(0xfff6e8,1.58);sun.position.set(-6800,15000,7900);s.add(sun);
+const {names,locations,walls}=PROJECT_JSON,dims=names
+let zone=0,zoom,a,e,low,center,size,start,sel;
+const paths={
+rule:'M3 16 16 3l5 5L8 21zM7 12l3 3m0-6 2 2m1-5 3 3',
+plus:'M4 12h16M12 4v16',minus:'M4 12h16',reset:'M4 9V4m0 0h5M4 4l6 6m10-1V4h-5m5 0-6 6M4 15v5h5m-5 0 6-6m10 1v5h-5m5 0-6-6',
+pin:'M4 4h16v13h-6l-3 4v-4H4zM8 9h8m-8 4h4',
+cube:'M3 7l9-5 9 5v10l-9 5-9-5zM3 7l9 5 9-5m-9 5v10',
+plan:'M3 3h18v18H3zM10 3v9H3m7 4v5m5-12h6',
+layers:'M2 8l10-5 10 5-10 5zM2 12l10 5 10-5M2 16l10 5 10-5',
+entry:'M3 21h18M6 21V3h12v18M14 12h1',
+kitchen:'M3 3h18v18H3zM3 9h18M9 9v12m4-8h4M7 6h1m5 0h4',
+sofa:'M5 11V7q0-3 3-3h8q3 0 3 3v4M3 18v-6a2 2 0 0 1 4 0v2h10v-2a2 2 0 0 1 4 0v6zM5 18v2m14-2v2',
+bath:'M2 12h20m-19 0q1 7 6 7h6q5 0 6-7M6 12V5a2 2 0 0 1 4 0M8 19v2m8-2v2',
+bed:'M3 20V9h18v11M3 16h18M6 9V5h12v4M3 12h18'
+}
+function icon(key){return '<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="'+paths[key]+'"/></svg>'}
+document.querySelectorAll('[data-icon]').forEach(b=>{b.insertAdjacentHTML('afterbegin',icon(b.dataset.icon));if(b.title)b.setAttribute('aria-label',b.title)})
+let labelsOn=true
+
+const badges=locations.map(([x,z],i)=>{
+ const btn=document.createElement('button');btn.textContent=names[i+1];btn.onclick=()=>show(i+1);pins.append(btn);return btn
+})
+function chromeView(){
+ const top=e>1.565
+ viewBtn.classList.toggle('active',!top);planBtn.classList.toggle('active',top)
+ roomName.textContent=zone?names[zone]:'Całe mieszkanie'
+ viewName.textContent=(top?'Rzut':'Model 3D')+'  /  '+(low?'Przekrój 760 mm':'Pełna wysokość')
+ closeInfo.hidden=!controls3D.hidden;dock.hidden=hint.hidden=!!sel
+ document.querySelector('footer').hidden=!sel
+ pinToggle.hidden=!!zone
+ pinToggle.setAttribute('aria-pressed',labelsOn)
+ pins.hidden=!!zone||!!sel||!labelsOn
+ if(pins.hidden)return
+ locations.forEach(([x,z],j)=>{
+ const p=new T.Vector3(x,80,z).project(cam),btn=badges[j]
+ btn.style.left=(1+p.x)*50+'%';btn.style.top=(1-p.y)*50+'%'
+ })
+}
+function surface(color,x,z,w,d){
+ const cv=document.createElement('canvas'),scale=Math.min(.36,1536/Math.max(w,d))
+ cv.width=Math.ceil(w*scale);cv.height=Math.ceil(d*scale)
+ const ctx=cv.getContext('2d');ctx.scale(scale,scale);ctx.translate(-x,-z)
+ const wood=color==='dec29e'
+ ctx.fillStyle=wood?'#bc9878':'#aaa79e';ctx.fillRect(x,z,w,d)
+ const noise=(j,k)=>Math.abs(Math.sin(j*47.7+k*63.1)*1245)%1
+ if(wood)ctx.rotate(-Math.PI/4)
+ function board(X,Z,width,height,j,k){
+ const light=noise(j,k)
+ ctx.fillStyle=wood?'hsl(32 39% '+(68+light*10)+'%)':color==='b4cecb'?'#9dacaa':'#d6d3c9'
+ ctx.fillRect(X+1,Z+1,width-2,height-2)
+ if(wood){
+ ctx.fillStyle='#77462210'
+ for(let n=0;n<12;n++){
+ let q=noise(j+n,k)*125
+ ctx.fillRect(X+(width>height?0:q),Z+(width>height?q:0),width>height?width:2,width>height?2:height)
+ }
+ }
+ }
+ if(wood){
+ for(let j=-16;j<=16;j++)for(let k=-85;k<=85;k++){
+ const u=(j*6+k)*125,v=(j*6-k)*125
+ if(Math.abs(u)+Math.abs(v)>18000)continue
+ board(u,v,750,125,j,k);board(u+750,v,125,750,k,j)
+ }
+ }else for(let j=Math.floor(x/600);j<(x+w)/600;j++)for(let k=Math.floor(z/600);k<(z+d)/600;k++)board(j*600,k*600,600,600,j,k)
+ const tex=new T.CanvasTexture(cv);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=4;return tex
+}
+r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap
+sun.castShadow=true;sun.shadow.mapSize.set(2048,2048)
+Object.assign(sun.shadow.camera,{left:-8800,right:8800,top:8800,bottom:-8800,near:100,far:110000})
+sun.shadow.camera.updateProjectionMatrix();sun.shadow.normalBias=6;sun.shadow.bias=-.00015
+sun.target.position.set(0,0,3500);s.add(sun.target)
+const ground=new T.Mesh(new T.PlaneGeometry(45000,45000),new T.ShadowMaterial({opacity:.085}))
+ground.rotation.x=-Math.PI/2;ground.position.y=-50;ground.receiveShadow=true;s.add(ground)
+const shadeCanvas=document.createElement('canvas')
+shadeCanvas.width=1024;shadeCanvas.height=640
+const shadeMap=new T.CanvasTexture(shadeCanvas)
+const shade=new T.Mesh(new T.PlaneGeometry(16384,10240),new T.MeshBasicMaterial({map:shadeMap,transparent:true,depthWrite:false,opacity:.32}))
+shade.rotation.x=-Math.PI/2;shade.position.set(700,-42,3500);s.add(shade)
+function contactShadow(){
+ const brush=shadeCanvas.getContext('2d')
+ brush.clearRect(0,0,1024,640);brush.fillStyle='#372215';brush.shadowColor='#382714'
+ for(const blur of [31,9]){
+  brush.shadowBlur=blur
+  data.forEach(([,c,x,y,z,w,h,d],j)=>{
+   if(y<=0&&objects[j].visible)brush.fillRect(512+(x-700)/16,320+(z-3500)/16,w/16,d/16)
+  })
+ }
+ shadeMap.needsUpdate=true
+}
+
+let objects=data.map(([n,c,x,y,z,w,h,d],i)=>{
+let g=new T.BoxGeometry(w,h,d),m=new T.Mesh(g,new T.MeshLambertMaterial({color:y<0?0xffffff:c==='dfded7'?0xfffcf4:'#'+c,map:y<0?surface(c,x,z,w,d):null}));m.castShadow=y>=0;m.receiveShadow=true;m.position.set(x+w/2,y+h/2,z+d/2);m.userData.i=i;m.add(new T.LineSegments(new T.EdgesGeometry(g),new T.LineBasicMaterial({color:0x354952,transparent:true,opacity:y<0?0:.18})));s.add(m);return m})
+function draw(){let W=stage.clientWidth,H=stage.clientHeight,side=Math.max(size.y,size.x*H/W)/zoom;cam.top=side/2;cam.bottom=-cam.top;cam.right=side*W/H/2;cam.left=-cam.right;cam.updateProjectionMatrix();cam.position.copy(center).add(new T.Vector3(Math.sin(a)*Math.cos(e),Math.sin(e),Math.cos(a)*Math.cos(e)).multiplyScalar(50000));cam.lookAt(center);reveal();r.render(s,cam);chromeView();overlay()}
+function framePlan(){
+ const W=stage.clientWidth,H=stage.clientHeight
+ a=W/H<.8?-1.35:.31
+ e=1.02
+ const u=new T.Vector3(Math.cos(a),0,-Math.sin(a))
+ const v=new T.Vector3(-Math.sin(a)*Math.sin(e),Math.cos(e),-Math.cos(a)*Math.sin(e))
+ const box=new T.Box2()
+ for(const m of objects.filter(m=>m.visible)){
+  const bound=new T.Box3().setFromObject(m)
+  for(const x of [bound.min.x,bound.max.x])for(const y of [bound.min.y,bound.max.y])for(const z of [bound.min.z,bound.max.z]){
+   const pt=new T.Vector3(x,y,z)
+   box.expandByPoint(new T.Vector2(pt.dot(u),pt.dot(v)))
+  }
+ }
+ const mid=box.getCenter(new T.Vector2),span=box.getSize(new T.Vector2)
+ center.addScaledVector(u,mid.x-center.dot(u))
+ center.addScaledVector(v,mid.y-center.dot(v))
+ size={x:span.x*1.12,y:span.y*H/Math.max(H*.55,H-195)}
+}
+function update(keep=false){
+let bounds=new T.Box3()
+objects.forEach((m,i)=>{let [n,c,x,y,z,w,h,d,note,k]=data[i];m.visible=!zone||k==zone
+if(!m.visible)return
+let wall=['dfded7','866550','9fcee0','cfccc4'].includes(c)
+if(low&&y>=760){m.visible=false;return}
+let height=low&&wall?Math.min(h,760-y):h
+m.scale.y=height/h;m.position.y=y+height/2;bounds.expandByObject(m)})
+contactShadow();center=bounds.getCenter(new T.Vector3);let v=bounds.getSize(new T.Vector3);size={x:Math.hypot(v.x,v.z)*1.1,y:(zone?Math.max(v.z,v.x):v.z+1800)*1.14+(low?300:1500)}
+cut.innerHTML=icon('layers')+(low?'Podnieś ściany':'Obniż ściany')
+if(!keep||!sel||!sel.visible)clearSelection()
+draw()}
+function clearSelection(){
+if(sel)sel.material.emissive.set(0)
+sel=null;controls3D.hidden=true;quickPick.selectedIndex=0
+info.textContent=(dims[zone]||'Całość')+(low?' · Przekrój na 760 mm. Podnieś ściany, aby zobaczyć wyższe elementy.':' · Pełna wysokość')
+}
+function show(i){zone=i;
+quickPick.replaceChildren(new Option('Wybierz element w 3D',''))
+for(const [name,,,,,ids] of walls){
+ if(i&&data[ids[0]][9]!==i)continue
+ const group=document.createElement('optgroup');group.label=name
+ ids.forEach(id=>group.append(new Option(titleOf(id),id)))
+ quickPick.append(group)
+}
+zoom=1;a=.35;e=i?.76:1.01;low=!i;[...rooms.children].forEach((b,j)=>b.className=i===j?'active':'');update();if(!i){framePlan();draw()}}
+function topview(){a=0;e=1.57079;zoom=1;low=true;update()}
+names.forEach((n,i)=>{let b=document.createElement('button');b.innerHTML=icon(i?'cube':'plan');b.append(n);b.onclick=()=>show(i);rooms.append(b)})
+el.onpointerdown=t=>{el.setPointerCapture(t.pointerId);start=[t.clientX,t.clientY,a,e]}
+el.onpointermove=t=>{if(start){a=start[2]-(t.clientX-start[0])*.008;e=Math.max(.02,Math.min(1.57079,start[3]+(t.clientY-start[1])*.007));draw()}}
+el.onwheel=t=>{zoom=Math.min(9,Math.max(.4,zoom*Math.exp(-t.deltaY*.001)));draw()}
+el.onpointerup=t=>{let p=start;start=null;if(!p||Math.hypot(t.clientX-p[0],t.clientY-p[1])>5)return;let ray=new T.Raycaster();ray.setFromCamera({x:t.offsetX/el.clientWidth*2-1,y:1-2*t.offsetY/el.clientHeight},cam);let hit=ray.intersectObjects(objects.filter(o=>o.visible&&!faded.includes(o)),false)[0];if(!hit){clearSelection();draw();return}select3D(hit.object.userData.i)}
+</script>
+MEASURE_PANEL
+<script>
+OVERLAY_JS
+quickPick.onchange=()=>{if(quickPick.value)placeFromList(+quickPick.value);else{clearSelection();draw()}}
+document.querySelector(".primary").disabled=!walls.length;show(0);new ResizeObserver(()=>{r.setSize(stage.clientWidth,stage.clientHeight);if(!zone&&!sel&&low&&zoom===1&&e===1.02)framePlan();draw()}).observe(stage)
+</script>
