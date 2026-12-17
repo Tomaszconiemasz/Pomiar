@@ -2,7 +2,7 @@
 # requires-python = ">=3.10"
 # dependencies = ["jsonschema>=4.21,<5", "reportlab>=4.2,<5"]
 # ///
-import argparse, json, math
+import argparse, json, math, sys
 from pathlib import Path
 from jsonschema import ValidationError
 from model import build
@@ -17,6 +17,9 @@ def number(s):
 
 
 def main():
+    for stream in (sys.stdout, sys.stderr):
+        if not stream.isatty():
+            stream.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(
         description="Pomiar — HTML, OBJ + MTL i opcjonalnie PDF A3"
     )
