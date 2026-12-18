@@ -211,7 +211,7 @@ for(const [name,,,,,ids] of walls){
  ids.forEach(id=>group.append(new Option(titleOf(id),id)))
  quickPick.append(group)
 }
-zoom=1;a=.35;e=i?.76:1.01;low=!i;[...rooms.children].forEach((b,j)=>b.className=i===j?'active':'');update();if(!i){framePlan();draw()}}
+zoom=1;a=.35;e=i?.76:1.01;low=false;[...rooms.children].forEach((b,j)=>b.className=i===j?'active':'');update();if(!i){framePlan();draw()}}
 function topview(){a=0;e=1.57079;zoom=1;low=true;update()}
 names.forEach((n,i)=>{let b=document.createElement('button');b.innerHTML=icon(i?'cube':'plan');b.append(n);b.onclick=()=>show(i);rooms.append(b)})
 el.onpointerdown=t=>{el.setPointerCapture(t.pointerId);start=[t.clientX,t.clientY,a,e]}
@@ -223,5 +223,5 @@ MEASURE_PANEL
 <script>
 OVERLAY_JS
 quickPick.onchange=()=>{if(quickPick.value)placeFromList(+quickPick.value);else{clearSelection();draw()}}
-document.querySelector(".primary").disabled=!walls.length;show(0);new ResizeObserver(()=>{r.setSize(stage.clientWidth,stage.clientHeight);if(!zone&&!sel&&low&&zoom===1&&e===1.02)framePlan();draw()}).observe(stage)
+document.querySelector(".primary").disabled=!walls.length;show(0);new ResizeObserver(()=>{r.setSize(stage.clientWidth,stage.clientHeight);if(!zone&&!sel&&zoom===1&&e===1.02)framePlan();draw()}).observe(stage)
 </script>
