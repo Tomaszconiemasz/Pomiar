@@ -35,7 +35,7 @@
 </style>
 <dialog id="meter">
 <section><b>Miarka · widok na wprost</b><button onclick="meter.close()">Wróć do 3D</button></section>
-<section><label>Ściana<select id="wallPick"></select></label><label>Element<select id="partPick"></select></label><label>Mierz do<select id="modePick"><option>Środka elementu</option><option>Najbliższego brzegu</option><option>Dalszego brzegu</option></select></label></section>
+<section><label>Ściana<select id="wallPick"></select></label><label>Element<select id="partPick"></select></label><label>Mierz do<select id="modePick"><option>Środka elementu</option><option selected>Najbliższego brzegu</option><option>Dalszego brzegu</option></select></label></section>
 <div class="options">
 <label><input type="checkbox" id="positionOn" checked>Położenie</label>
 <label><input type="checkbox" id="sizeOn" checked>Wymiary elementu</label>
@@ -88,10 +88,10 @@ const settings=[positionOn,sizeOn,...checks]
 const prefKey='pomiar.miarka.v1'
 try{
  const pref=JSON.parse(localStorage.getItem(prefKey))
- if(pref){settings.forEach((box,k)=>box.checked=pref.flags[k]);layoutPick.selectedIndex=pref.layout;modePick.selectedIndex=pref.mode}
+ if(pref){settings.forEach((box,k)=>box.checked=pref.flags[k]);layoutPick.selectedIndex=pref.layout}
 }catch{}
 function saveView(){
- try{localStorage.setItem(prefKey,JSON.stringify({flags:settings.map(box=>box.checked),layout:layoutPick.selectedIndex,mode:modePick.selectedIndex}))}catch{}
+ try{localStorage.setItem(prefKey,JSON.stringify({flags:settings.map(box=>box.checked),layout:layoutPick.selectedIndex}))}catch{}
  paint()
 }
 function paint(){

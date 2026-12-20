@@ -65,7 +65,7 @@ aside{display:block;padding:5px 8px}nav{overflow:auto;scrollbar-width:none}nav b
 <div class="hint" id="hint">Przeciągnij, aby obrócić　 /　 Przewiń, aby przybliżyć　 /　 Kliknij element, aby zmierzyć</div>
 <footer hidden><div id="controls3D" hidden>
 <button id="posBtn">Położenie</button><button id="sizeBtn">Wymiary</button>
-<select id="mode3D" aria-label="Mierz do"><option>Do środka</option><option>Do bliższego brzegu</option><option>Do dalszego brzegu</option></select>
+<select id="mode3D" aria-label="Mierz do"><option>Do środka</option><option selected>Do bliższego brzegu</option><option>Do dalszego brzegu</option></select>
 <button onclick="focus3D()">Wycentruj</button><button onclick="measure(sel.userData.i)">Wymiary</button><button id="foto3D" hidden>Foto</button><button onclick="clearSelection();draw()">Ukryj pomiar</button></div><div class="line"><div id="info"></div><button id="closeInfo" onclick="clearSelection();draw()">Zamknij</button></div></footer></main>
 <script>/* LICENSE_TEXT */
 THREE_CODE

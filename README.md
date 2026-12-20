@@ -34,7 +34,7 @@ uv run pomiar.py pomiar.json -o output
 
 Katalog wynikowy jest domyślnie nazwany `output`. Kolejne uruchomienie zastępuje pliki tego samego typu. Dla kolejnego mieszkania wybierz nowy katalog. Starszy PDF pozostanie, jeśli pominiesz flagę PDF.
 
-- **Pomiar.html** zawiera model i wszystkie dane potrzebne do podglądu. Kliknij instalację, aby zobaczyć odległości od boków, podłogi i sufitu. W ustawieniach wybierz środek lub brzeg, zakres wymiarów i dodatkową krawędź odniesienia. Pomiar dotyczy elementów przypisanych do tej samej ściany.
+- **Pomiar.html** zawiera model i wszystkie dane potrzebne do podglądu. Kliknij instalację, aby zobaczyć odległości od boków, podłogi i sufitu. Po otwarciu modelu miarka mierzy do najbliższego brzegu. W ustawieniach wybierz środek lub brzeg, zakres wymiarów i dodatkową krawędź odniesienia. Pomiar dotyczy elementów przypisanych do tej samej ściany.
 - **Pomiar.obj i Pomiar.mtl** trzymaj razem. W PRO100 wybierz Plik → Import → Model 3D, otwórz OBJ, ustaw mm i rozdzielenie brył po materiale. Każda bryła otrzymuje własny materiał. Sprawdź skalę na znanym wymiarze. Podłoga jest tylko w HTML. W OBJ gotowa posadzka wypada na wysokości zero. Kolory są płaskie, a linie wymiarowe pozostają w HTML.
 - **Pomiar.pdf** zawiera widoki ścian i tabele w mm na A4. Nie odczytuj wymiarów linijką z wydruku.
 
