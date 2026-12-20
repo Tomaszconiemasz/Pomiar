@@ -1,7 +1,7 @@
 {
  "$schema":"https://json-schema.org/draft/2020-12/schema",
  "type":"object","additionalProperties":false,"required":["version","rooms"],
- "properties":{"version":{"const":1},"rooms":{"type":"array","minItems":1,"items":{"$ref":"#/$defs/room"}}},
+ "properties":{"version":{"const":1},"gallery":{"$ref":"#/$defs/photos"},"rooms":{"type":"array","minItems":1,"items":{"$ref":"#/$defs/room"}}},
  "$defs":{
  "name":{"type":"string","minLength":1,"maxLength":48,"pattern":"^[^<>\\r\\n]+$"},
  "length":{"type":"number","exclusiveMinimum":0,"maximum":30000},
@@ -10,7 +10,7 @@
  "status":{"type":"object","propertyNames":{"enum":["left","bottom","width","height","depth","x","z"]},"additionalProperties":{"enum":["verified","calculated","estimated","check","read"]}},
  "filename":{"type":"string","pattern":"^[a-zA-Z0-9_-]+[.](?:[jJ][pP][eE]?[gG]|[pP][nN][gG]|[wW][eE][bB][pP]|[aA][vV][iI][fF]|[hH][eE][iI][cCfF])$"},
  "percent":{"type":"number","minimum":0,"maximum":100},
- "photos":{"type":"array","uniqueItems":true,"items":{"oneOf":[{"$ref":"#/$defs/filename"},{"type":"object","additionalProperties":false,"required":["file","x","y"],"properties":{"file":{"$ref":"#/$defs/filename"},"x":{"$ref":"#/$defs/percent"},"y":{"$ref":"#/$defs/percent"}}}]}},
+ "photos":{"type":"array","uniqueItems":true,"items":{"oneOf":[{"$ref":"#/$defs/filename"},{"type":"object","additionalProperties":false,"required":["file"],"dependentRequired":{"x":["y"],"y":["x"]},"properties":{"caption":{"$ref":"#/$defs/name"},"file":{"$ref":"#/$defs/filename"},"x":{"$ref":"#/$defs/percent"},"y":{"$ref":"#/$defs/percent"}}}]}},
  "clip":{"type":"string","pattern":"^[a-zA-Z0-9_-]+[.]mp4$"},
  "profile":{"type":"object","additionalProperties":false,"required":["kind","samples"],"properties":{
  "kind":{"enum":["width","plumb","bow","floor","ceiling","angle","diagonal"]},

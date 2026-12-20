@@ -193,10 +193,20 @@ def attach_photos(meta, project, folder):
             images.append(uri)
         return cache[filename]
 
+    library = meta["library"] = {}
+
     def photo(f):
         if isinstance(f, str):
-            return [media(f)]
-        return [media(f["file"]), f["x"], f["y"]]
+            f = {"file": f}
+        idx = media(f["file"])
+        caption = f.get("caption", "")
+        if caption and library.get(idx) and library[idx] != caption:
+            raise ValueError("Sprzeczne podpisy tego samego zdjęcia")
+        library[idx] = caption or library.get(idx, "")
+        return [idx, f["x"], f["y"]] if "x" in f else [idx]
+
+    for entry in project.get("gallery", []):
+        photo(entry)
 
     views = iter(meta["walls"])
     for room in project["rooms"]:

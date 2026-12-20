@@ -8,12 +8,19 @@
 .auditHead{justify-content:space-between;margin-bottom:12px}
 #facts span{display:grid;font-size:12px;padding:4px 8px;border-left:3px solid currentColor}
 #gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(132px,100%),1fr));gap:10px}
-#gallery button{flex-direction:column;background:white;padding:6px;font-size:13px}
+#gallery button{white-space:normal;overflow-wrap:anywhere;min-width:0;flex-direction:column;background:white;padding:6px;font-size:13px}
 #gallery img{width:100%;height:clamp(120px,24dvh,240px);object-fit:contain}
 #galleryDialog .auditHead{position:sticky;top:0;background:#f8f6f0}
 #fotoMeter{background:#f3eae2;color:#873d1e}
 #photoView{width:96vw;padding:8px}
-#photoView button{position:sticky;top:0;left:0;background:white;z-index:1}
+#photoBar{display:flex;align-items:center;gap:4px;position:sticky;top:0;left:0;background:#f8f6f0;z-index:1}
+#photoBar button{padding:10px;font-size:13px}
+#photoBar button:last-child{margin-left:auto}
+#photoFilters{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+#photoFilters input,#photoFilters select{min-width:0;flex:1 1 140px;font:inherit;background:white;border:1px solid var(--rule);border-radius:8px;padding:10px}
+#gallery small{color:var(--muted)}
+@media(max-width:540px){header:has(#libraryBtn:not([hidden])) .brand,header .logo{display:none}header button{font-size:12px;padding:7px}header{padding:0 6px;gap:2px}}
+@media(max-width:360px){#photoBar button{padding:8px 5px}header .primary svg{display:none}}
 #photoView img{display:block;max-width:100%;margin:auto;cursor:zoom-in}
 #photoFrame{position:relative;width:fit-content;max-width:100%;margin:auto}
 #photoFrame.full,#photoFrame.full img{max-width:none;cursor:zoom-out}
@@ -30,9 +37,13 @@
 </dialog>
 <dialog id="galleryDialog" aria-labelledby="galleryTitle">
 <div class="auditHead"><b id="galleryTitle"></b><button onclick="galleryDialog.close()">Zamknij</button></div>
+<div id="photoFilters" hidden>
+<input id="photoSearch" type="search" aria-label="Szukaj zdjęć" placeholder="Numer, punkt lub podpis">
+<select id="photoGroup" aria-label="Przypisanie zdjęcia"><option value="all">Wszystkie</option><option value="free">Bez przypisania</option><option value="used">Przypisane do punktów</option></select>
+</div>
 <div id="gallery"></div>
 </dialog>
-<dialog id="photoView"><button onclick="photoView.close()">Zamknij</button><p id="photoCaption"></p><video controls hidden id="film"></video><div id="photoFrame"><i id="photoMark" hidden></i><img id="photoFull" alt="Zdjęcie pomiarowe" onclick="photoFrame.classList.toggle('full')"></div></dialog>
+<dialog id="photoView"><div id="photoBar"><button id="prevPhoto">Poprzednie</button><span id="photoIndex"></span><button id="nextPhoto">Następne</button><button onclick="photoView.close()">Zamknij</button></div><p id="photoCaption"></p><video controls hidden id="film"></video><div id="photoFrame"><i id="photoMark" hidden></i><img id="photoFull" alt="Zdjęcie pomiarowe" onclick="photoFrame.classList.toggle('full')"></div></dialog>
 <script>
 const statusNames={verified:'Potwierdzony',read:'Odczyt',calculated:'Obliczony',estimated:'Szacunek',check:'Sprawdź',unknown:'Brak pewności'}
 const colorsByStatus={verified:'#17634c',read:'#465655',calculated:'#235999',estimated:'#995000',check:'#ab2929',unknown:'#995000'}
@@ -63,12 +74,32 @@ function bindGallery(button,i){
  button.textContent=count?'Foto ('+count+')':'Film'
  button.onclick=()=>showGallery(i)
 }
-function openPhoto(i,id,x,y){
- photoCaption.textContent=titleOf(i)+ (data[i][8]?" · "+data[i][8]:"")
+const photoOwners=new Map()
+for(const [, , , , ,ids] of walls){
+ for(const i of ids){
+  for(const [id] of details[i].photos||[]){
+   if(!photoOwners.has(id))photoOwners.set(id,[])
+   photoOwners.get(id).push(i)
+  }
+ }
+}
+const photoName=id=>sources[id]||'Zdjęcie '+(id+1)
+const pointName=i=>walls[wallFor(i)][0]+' · '+titleOf(i)
+const ownerNames=id=>(photoOwners.get(id)||[]).map(pointName).join(', ')
+const libraryIds=Object.keys(library).map(Number)
+let photoList=[],currentPoint,photoPosition
+function openPhoto(position){
+ photoPosition=position
+ const [id,x,y]=photoList[position]
+ photoCaption.textContent=[photoName(id),library[id],currentPoint==null?ownerNames(id):titleOf(currentPoint),data[currentPoint]?.[8]].filter(Boolean).join(' · ')
+ photoIndex.textContent=(position+1)+' / '+photoList.length
+ prevPhoto.hidden=nextPhoto.hidden=photoList.length<2
+ prevPhoto.disabled=position===0
+ nextPhoto.disabled=position===photoList.length-1
  film.hidden=true;photoFrame.hidden=false
  photoMark.hidden=x==null
  if(x!=null){photoMark.style.left=x+'%';photoMark.style.top=y+'%'}
- photoFull.src=images[id];photoFrame.className='';photoView.showModal();photoView.scrollTo(0,0)
+ photoFull.src=images[id];photoFrame.className='';if(!photoView.open)photoView.showModal();photoView.scrollTo(0,0)
 }
 function evidenceFor(i,raw){
  const entry=details[i]
@@ -81,25 +112,53 @@ function evidenceFor(i,raw){
  }
  bindGallery(fotoMeter,i)
 }
+prevPhoto.onclick=()=>openPhoto(photoPosition-1)
+nextPhoto.onclick=()=>openPhoto(photoPosition+1)
+photoView.onkeydown=e=>{
+ if(!film.hidden)return
+ if(e.key==='ArrowLeft'&&photoPosition>0)prevPhoto.click()
+ if(e.key==='ArrowRight'&&photoPosition+1<photoList.length)nextPhoto.click()
+}
+libraryBtn.hidden=!libraryIds.length
+libraryBtn.onclick=()=>showGallery()
+photoSearch.oninput=photoGroup.onchange=renderGallery
 function showGallery(i){
- const entry=details[i]
- galleryTitle.textContent=walls[wallFor(i)][0]+' · '+titleOf(i)
- gallery.replaceChildren()
- if(entry.clip!=null){
-  const button=document.createElement('button')
-  button.textContent='Pokaż fragment filmu'
-  button.onclick=()=>{photoCaption.textContent=titleOf(i);photoFrame.hidden=true;film.hidden=false;film.src=images[entry.clip];photoView.showModal()}
-  gallery.append(button)
- }
- for(const [n,[id,x,y]] of (entry.photos||[]).entries()){
-  const button=document.createElement('button'),img=new Image()
-  img.alt='';img.src=images[id]
-  button.append(img,'Zdjęcie '+(n+1))
-  button.onclick=()=>openPhoto(i,id,x,y)
-  gallery.append(button)
- }
+ currentPoint=i
+ photoFilters.hidden=i!=null
+ photoSearch.value=''
+ photoGroup.value='all'
+ renderGallery()
  galleryDialog.showModal()
  galleryDialog.scrollTop=0
+}
+function renderGallery(){
+ const entry=details[currentPoint]
+ const query=photoSearch.value.trim().toLowerCase()
+ photoList=entry?entry.photos||[]:libraryIds.filter(id=>{
+  if(photoGroup.value!=='all'&&photoOwners.has(id)!==(photoGroup.value==='used'))return false
+  return !query||[photoName(id),library[id],ownerNames(id)].join(' ').toLowerCase().includes(query)
+ }).map(id=>[id])
+ galleryTitle.textContent=entry?pointName(currentPoint):'Galeria · '+photoList.length+' / '+libraryIds.length
+ gallery.replaceChildren()
+ if(entry?.clip!=null){
+  const button=document.createElement('button')
+  button.textContent='Pokaż fragment filmu'
+  button.onclick=()=>{
+   photoCaption.textContent=titleOf(currentPoint)
+   prevPhoto.hidden=nextPhoto.hidden=true;photoIndex.textContent=''
+   photoFrame.hidden=true;film.hidden=false;film.src=images[entry.clip];photoView.showModal()
+  }
+  gallery.append(button)
+ }
+ photoList.forEach(([id],n)=>{
+  const button=document.createElement('button'),img=new Image(),label=document.createElement('small')
+  img.alt='';img.loading='lazy';img.src=thumbs[id]||images[id]
+  label.textContent=photoName(id)
+  button.append(img,library[id]||'Zdjęcie',label)
+  button.onclick=()=>openPhoto(n)
+  gallery.append(button)
+ })
+ if(!gallery.children.length)gallery.textContent='Brak zdjęć dla tych kryteriów.'
 }
 function dimensionLabels(i,mode){
  const {status:p,wall}=details[i]

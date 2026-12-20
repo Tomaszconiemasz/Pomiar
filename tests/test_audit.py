@@ -63,6 +63,36 @@ class AuditTests(unittest.TestCase):
             self.assertTrue(meta["images"][0].startswith("data:image/avif;base64,"))
             self.assertNotIn("D2.jpg", json.dumps(meta))
 
+    def test_library_and_point_captions(self):
+        from PIL import Image
+        from exporters import attach_photos
+
+        self.project["gallery"] = [{"file": "plan.png", "caption": "Szkic"}, "point.png"]
+        self.wall["items"][0]["photos"] = [
+            {"file": "point.png", "caption": "Wysokość", "x": 10, "y": 20}
+        ]
+        meta = build(self.project)[1]
+        with TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            for name in ["plan.png", "point.png", "excluded.png"]:
+                Image.new("RGB", (32, 32)).save(folder / name)
+            attach_photos(meta, self.project, folder)
+            self.assertEqual(len(meta["images"]), 2)
+            self.assertEqual(meta["library"], {0: "Szkic", 1: "Wysokość"})
+            idx = meta["walls"][0][5][0]
+            self.assertEqual(meta["details"][idx]["photos"], [[1, 10, 20]])
+            self.assertNotIn("plan.png", json.dumps(meta))
+            self.project["gallery"][1] = {"file": "point.png", "caption": "Poziom"}
+            with self.assertRaises(ValueError):
+                attach_photos(meta, self.project, folder)
+
+    def test_incomplete_marker(self):
+        from jsonschema import ValidationError
+
+        self.project["gallery"] = [{"file": "a.png", "x": 42}]
+        with self.assertRaises(ValidationError):
+            build(self.project)
+
     def test_avif_gallery_inputs(self):
         import base64
         from io import BytesIO
