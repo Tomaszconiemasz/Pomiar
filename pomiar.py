@@ -1,12 +1,12 @@
 # /// script
 # requires-python = ">=3.10"
-# dependencies = ["jsonschema>=4.21,<5", "reportlab>=4.2,<5"]
+# dependencies = ["jsonschema>=4.21,<5", "reportlab>=4.2,<5", "pillow>=11.3", "pillow-heif>=1"]
 # ///
 import argparse, json, math, sys
 from pathlib import Path
 from jsonschema import ValidationError
 from model import build
-from exporters import viewer, pro100, pdf
+from exporters import viewer, pro100, pdf, attach_photos
 
 
 def number(s):
@@ -25,6 +25,11 @@ def main():
     )
     parser.add_argument("input", type=Path)
     parser.add_argument("-o", "--output", type=Path, default=Path("output"))
+    parser.add_argument(
+        "--photos",
+        type=Path,
+        help="Dołącz wskazane zdjęcia i klipy z tego katalogu do HTML",
+    )
     parser.add_argument("--pdf", action="store_true")
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
@@ -43,6 +48,11 @@ def main():
                 for part in [wall, *wall.get("items", [])]:
                     if part["estimated"]:
                         print("Szacunek:", room["name"], wall["name"], part["name"])
+        if args.photos:
+            attach_photos(meta, project, args.photos)
+            print("Załączniki w prywatnym HTML:", len(meta["images"]))
+        for row in meta["report"]:
+            print("Sprawdź:" if row["issue"] else "OK:", row["text"])
         if args.check:
             return
         out = args.output

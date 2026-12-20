@@ -1,0 +1,112 @@
+<style>
+#audit,#galleryDialog,#photoView{border:0;border-radius:16px;background:#f8f6f0;color:var(--ink);width:min(720px,95vw);max-height:92dvh}
+#audit::backdrop,#galleryDialog::backdrop,#photoView::backdrop{background:#102f3966}
+#audit article,#evidence{background:white;padding:12px;border-radius:10px;margin:8px 0;line-height:1.55}
+#audit article[data-issue=true]{border-left:4px solid #bd6124}
+#audit button,#evidence button{color:#883b1c;background:#f4e9e1}
+.auditHead,#facts{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.auditHead{justify-content:space-between;margin-bottom:12px}
+#facts span{display:grid;font-size:12px;padding:4px 8px;border-left:3px solid currentColor}
+#gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(132px,100%),1fr));gap:10px}
+#gallery button{flex-direction:column;background:white;padding:6px;font-size:13px}
+#gallery img{width:100%;height:clamp(120px,24dvh,240px);object-fit:contain}
+#galleryDialog .auditHead{position:sticky;top:0;background:#f8f6f0}
+#fotoMeter{background:#f3eae2;color:#873d1e}
+#photoView{width:96vw;padding:8px}
+#photoView button{position:sticky;top:0;left:0;background:white;z-index:1}
+#photoView img{display:block;max-width:100%;margin:auto;cursor:zoom-in}
+#photoFrame{position:relative;width:fit-content;max-width:100%;margin:auto}
+#photoFrame.full,#photoFrame.full img{max-width:none;cursor:zoom-out}
+#photoMark{position:absolute;width:34px;height:34px;border:3px solid #e34f18;box-shadow:0 0 0 2px white;border-radius:50%;transform:translate(-50%,-50%);pointer-events:none}
+#photoView video{max-width:100%;max-height:76dvh}
+@media(max-width:480px){header .logo{display:none}#auditBtn{font-size:12px;padding:6px}}
+@media(max-width:360px){header .brand{display:none}}
+</style>
+<dialog id="audit">
+<div class="auditHead"><b>Kontrola pomiaru</b><button onclick="audit.close()">Zamknij</button></div>
+<label><input id="issuesOnly" type="checkbox"> Pokaż tylko miejsca do sprawdzenia</label>
+<p>Raport obejmuje tylko podane kontrole. Profile pokazują odczyty punktowe. Bryły w 3D i PRO100 pozostają prostokątne.</p>
+<div id="findings"></div>
+</dialog>
+<dialog id="galleryDialog" aria-labelledby="galleryTitle">
+<div class="auditHead"><b id="galleryTitle"></b><button onclick="galleryDialog.close()">Zamknij</button></div>
+<div id="gallery"></div>
+</dialog>
+<dialog id="photoView"><button onclick="photoView.close()">Zamknij</button><p id="photoCaption"></p><video controls hidden id="film"></video><div id="photoFrame"><i id="photoMark" hidden></i><img id="photoFull" alt="Zdjęcie pomiarowe" onclick="photoFrame.classList.toggle('full')"></div></dialog>
+<script>
+const statusNames={verified:'Potwierdzony',read:'Odczyt',calculated:'Obliczony',estimated:'Szacunek',check:'Sprawdź',unknown:'Brak pewności'}
+const colorsByStatus={verified:'#17634c',read:'#465655',calculated:'#235999',estimated:'#995000',check:'#ab2929',unknown:'#995000'}
+function renderReport(){
+ findings.replaceChildren()
+ for(const row of report){
+  if(issuesOnly.checked&&!row.issue)continue
+  const article=document.createElement('article')
+  article.dataset.issue=row.issue
+  article.textContent=row.text
+  if(row.item!=null){
+   const button=document.createElement('button')
+   button.textContent='Pokaż element'
+   button.onclick=()=>{audit.close();placeFromList(row.item);measure(row.item)}
+   article.append(button)
+  }
+  findings.append(article)
+ }
+ if(!findings.children.length)findings.textContent='Brak pozycji dla tego widoku.'
+}
+issuesOnly.onchange=renderReport
+auditBtn.onclick=()=>{renderReport();audit.showModal()}
+auditBtn.textContent='Kontrola · '+report.filter(r=>r.issue).length
+photoView.onclose=()=>film.pause()
+function bindGallery(button,i){
+ const entry=details[i],count=entry.photos?.length||0
+ button.hidden=!count&&entry.clip==null
+ button.textContent=count?'Foto ('+count+')':'Film'
+ button.onclick=()=>showGallery(i)
+}
+function openPhoto(i,id,x,y){
+ photoCaption.textContent=titleOf(i)+ (data[i][8]?" · "+data[i][8]:"")
+ film.hidden=true;photoFrame.hidden=false
+ photoMark.hidden=x==null
+ if(x!=null){photoMark.style.left=x+'%';photoMark.style.top=y+'%'}
+ photoFull.src=images[id];photoFrame.className='';photoView.showModal();photoView.scrollTo(0,0)
+}
+function evidenceFor(i,raw){
+ const entry=details[i]
+ facts.replaceChildren()
+ for(const [k,key] of ['left','bottom','width','height','depth'].entries()){
+  const state=entry.status[key],span=document.createElement('span'),b=document.createElement('b')
+  span.style.color=colorsByStatus[state]
+  b.textContent=['Lewy brzeg','Dolny brzeg','Szerokość','Wysokość','Głębokość'][k]+' · '+mm(raw[k])
+  span.append(b,statusNames[state]);facts.append(span)
+ }
+ bindGallery(fotoMeter,i)
+}
+function showGallery(i){
+ const entry=details[i]
+ galleryTitle.textContent=walls[wallFor(i)][0]+' · '+titleOf(i)
+ gallery.replaceChildren()
+ if(entry.clip!=null){
+  const button=document.createElement('button')
+  button.textContent='Pokaż fragment filmu'
+  button.onclick=()=>{photoCaption.textContent=titleOf(i);photoFrame.hidden=true;film.hidden=false;film.src=images[entry.clip];photoView.showModal()}
+  gallery.append(button)
+ }
+ for(const [n,[id,x,y]] of (entry.photos||[]).entries()){
+  const button=document.createElement('button'),img=new Image()
+  img.alt='';img.src=images[id]
+  button.append(img,'Zdjęcie '+(n+1))
+  button.onclick=()=>openPhoto(i,id,x,y)
+  gallery.append(button)
+ }
+ galleryDialog.showModal()
+ galleryDialog.scrollTop=0
+}
+function dimensionLabels(i,mode){
+ const {status:p,wall}=details[i]
+ const derive=(...states)=>['check','estimated','unknown'].find(s=>states.includes(s))||'calculated'
+ return [mode===1?p.left:derive(p.left,p.width),
+  derive(wall.width,p.left,mode===2?null:p.width),
+  mode===1?p.bottom:derive(p.bottom,p.height),
+  derive(wall.height,p.bottom,mode===2?null:p.height),p.width,p.height,p.depth]
+}
+</script>

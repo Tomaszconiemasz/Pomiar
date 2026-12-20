@@ -38,13 +38,19 @@ Katalog wynikowy jest domyślnie nazwany `output`. Kolejne uruchomienie zastępu
 - **Pomiar.obj i Pomiar.mtl** trzymaj razem. W PRO100 wybierz Plik → Import → Model 3D, otwórz OBJ, ustaw mm i rozdzielenie brył po materiale. Każda bryła otrzymuje własny materiał. Sprawdź skalę na znanym wymiarze. Podłoga jest tylko w HTML. W OBJ gotowa posadzka wypada na wysokości zero. Kolory są płaskie, a linie wymiarowe pozostają w HTML.
 - **Pomiar.pdf** zawiera widoki ścian i tabele w mm na A4. Nie odczytuj wymiarów linijką z wydruku.
 
+## Zdjęcia i kontrola pomiaru
+
+Po wybraniu punktu w 3D lub w miarce kliknij **Foto**. Liczba w nawiasie oznacza liczbę zdjęć tego punktu. Bez zdjęć przycisk jest ukryty. Panel rozróżnia pomiary krawędzi i odległości obliczone do środka. Kliknij miniaturę, aby otworzyć zdjęcie, a następnie zdjęcie, aby zobaczyć pełny rozmiar. **Kontrola** pokazuje rozbieżności, profile i wymiary wymagające weryfikacji. Fikcyjne demo nie zawiera zdjęć.
+
+Prywatny HTML z multimediami utworzysz poleceniem `uv run pomiar.py pomiar.json --photos input/kopie -o output-prywatny`. Możesz użyć zdjęć z dowolnego telefonu lub aparatu w formacie JPEG, PNG, WebP, AVIF, HEIC lub HEIF. Generator zapisuje w HTML kopie AVIF w rozdzielczości wejściowej. Oryginały pozostają bez zmian. Zdjęcia nie wymagają danych o urządzeniu. Osadzane są tylko zdjęcia i klipy MP4 przypisane do punktów. Samodzielny HTML zawiera wszystkie załączniki, a do ich wyświetlenia potrzebna jest przeglądarka obsługująca AVIF. Zawartość można wydobyć z HTML. Nie udostępniaj pliku bez sprawdzenia. Szczegóły opisuje [procedura](WORKFLOW.md#5-dokumentacja-odczytów-i-kontrola-geometrii).
+
 ## Zakres i rozwój
 
-Wersja 1 obsługuje prostokątne bryły, pionowe ściany równoległe do osi, prostokątne otwory i uskoki z kolejnych odcinków. Rury i łuki przedstawiaj jako obrysy. Generator nie potwierdza poprawności odczytu zdjęć ani zamknięcia całego rzutu. Zweryfikuj dane przed produkcją. Model jest przeznaczony do wnętrz mieszkalnych. Trzymaj początek układu blisko modelu.
+Wersja 1 obsługuje prostokątne bryły, pionowe ściany równoległe do osi, prostokątne otwory i uskoki z kolejnych odcinków. Rury i łuki przedstawiaj jako obrysy. Generator sprawdza ciągłość zadeklarowanych obwodów i sumy podanych odcinków. Nie potwierdza poprawności odczytu zdjęć. Nierówności i kąty są opisane w raporcie, geometria pozostaje prostokątna. Zweryfikuj dane przed produkcją. Model jest przeznaczony do wnętrz mieszkalnych. Trzymaj początek układu blisko modelu.
 
 - [Instrukcja dla AI i konwencja geometrii](WORKFLOW.md) oraz [schemat v1](schema.json)
 - `model.py` waliduje i przelicza wymiary, `exporters.py` generuje pliki, `viewer/` zawiera interfejs. Dodając format wyjściowy, użyj wyniku build i dodaj opcję w pomiar.py. Zmiany niezgodne z formatem danych wymagają nowego numeru wersji i migracji.
-- Testy uruchom poleceniem `uv run --with jsonschema --with reportlab --with pypdf python -m unittest discover -s tests`. Po zmianie szablonu wygeneruj ponownie demonstracyjny HTML wyłącznie z demo.json.
+- Testy uruchom poleceniem `uv run --with jsonschema --with reportlab --with pypdf --with "pillow>=11.3" --with "pillow-heif>=1" python -m unittest discover -s tests`. Po zmianie szablonu wygeneruj ponownie demonstracyjny HTML wyłącznie z demo.json.
 
 Materiały robocze i wyniki są domyślnie ignorowane przez Git. Podgląd zawiera nazwy, notatki i geometrię. Nie umieszczaj tam danych identyfikujących klienta.
 

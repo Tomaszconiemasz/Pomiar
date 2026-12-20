@@ -55,7 +55,7 @@ aside{display:block;padding:5px 8px}nav{overflow:auto;scrollbar-width:none}nav b
 }
 @media(max-height:550px){.heading,.hint{display:none}.dock{bottom:6px}}
 </style>
-<header><svg class="logo" viewBox="0 0 40 40" fill="none" stroke="#262923" stroke-width="2.2"><path d="M3 12 20 3l17 9v17l-17 9-17-9zM3 12l17 9 17-9M20 21v17M11 16v9l9 5M11 16l17-9"/><path stroke="#b8512c" d="M27 18v8l10-5"/></svg><div class="brand">Pomiar</div><div class="meta">Inwentaryzacja mieszkania</div><button class="primary" data-icon="rule" onclick="measure(sel?.userData.i)">Zmierz odległość</button></header>
+<header><svg class="logo" viewBox="0 0 40 40" fill="none" stroke="#262923" stroke-width="2.2"><path d="M3 12 20 3l17 9v17l-17 9-17-9zM3 12l17 9 17-9M20 21v17M11 16v9l9 5M11 16l17-9"/><path stroke="#b8512c" d="M27 18v8l10-5"/></svg><div class="brand">Pomiar</div><div class="meta">Inwentaryzacja mieszkania</div><button id="auditBtn">Kontrola</button><button class="primary" data-icon="rule" onclick="measure(sel?.userData.i)">Zmierz odległość</button></header>
 <aside><div class="eyebrow">Pomieszczenia</div><nav id="rooms"></nav><div class="pick"><div class="eyebrow">Instalacje i detale</div><select id="quickPick" aria-label="Wybierz element w 3D"></select></div>
 <div class="note"><strong>Wymiary w milimetrach</strong>Pozycje od gotowej posadzki. Sprawdź wartości szacowane przed produkcją.</div></aside>
 <main id="stage"><div class="heading"><div class="eyebrow" id="viewName"></div><h1 id="roomName"></h1></div>
@@ -66,14 +66,14 @@ aside{display:block;padding:5px 8px}nav{overflow:auto;scrollbar-width:none}nav b
 <footer hidden><div id="controls3D" hidden>
 <button id="posBtn">Położenie</button><button id="sizeBtn">Wymiary</button>
 <select id="mode3D" aria-label="Mierz do"><option>Do środka</option><option>Do bliższego brzegu</option><option>Do dalszego brzegu</option></select>
-<button onclick="focus3D()">Wycentruj</button><button onclick="measure(sel.userData.i)">Ustaw wymiary</button><button onclick="clearSelection();draw()">Ukryj pomiar</button></div><div class="line"><div id="info"></div><button id="closeInfo" onclick="clearSelection();draw()">Zamknij</button></div></footer></main>
+<button onclick="focus3D()">Wycentruj</button><button onclick="measure(sel.userData.i)">Wymiary</button><button id="foto3D" hidden>Foto</button><button onclick="clearSelection();draw()">Ukryj pomiar</button></div><div class="line"><div id="info"></div><button id="closeInfo" onclick="clearSelection();draw()">Zamknij</button></div></footer></main>
 <script>/* LICENSE_TEXT */
 THREE_CODE
 </script><script>
 const data=DATA_JSON,T=THREE,s=new T.Scene(),r=new T.WebGLRenderer({antialias:true,alpha:true}),cam=new T.OrthographicCamera(-1,1,1,-1,1,110000),el=r.domElement;
 stage.append(el);r.setPixelRatio(Math.min(2,devicePixelRatio));
 s.add(new T.HemisphereLight(0xffffff,0xcbc4ba,2.14));let sun=new T.DirectionalLight(0xfff6e8,1.58);sun.position.set(-6800,15000,7900);s.add(sun);
-const {names,locations,walls}=PROJECT_JSON,dims=names
+const {names,locations,walls,report,details,images}=PROJECT_JSON,dims=names
 let zone=0,zoom,a,e,low,center,size,start,sel;
 const paths={
 rule:'M3 16 16 3l5 5L8 21zM7 12l3 3m0-6 2 2m1-5 3 3',
@@ -219,6 +219,7 @@ el.onpointermove=t=>{if(start){a=start[2]-(t.clientX-start[0])*.008;e=Math.max(.
 el.onwheel=t=>{zoom=Math.min(9,Math.max(.4,zoom*Math.exp(-t.deltaY*.001)));draw()}
 el.onpointerup=t=>{let p=start;start=null;if(!p||Math.hypot(t.clientX-p[0],t.clientY-p[1])>5)return;let ray=new T.Raycaster();ray.setFromCamera({x:t.offsetX/el.clientWidth*2-1,y:1-2*t.offsetY/el.clientHeight},cam);let hit=ray.intersectObjects(objects.filter(o=>o.visible&&!faded.includes(o)),false)[0];if(!hit){clearSelection();draw();return}select3D(hit.object.userData.i)}
 </script>
+AUDIT_PANEL
 MEASURE_PANEL
 <script>
 OVERLAY_JS

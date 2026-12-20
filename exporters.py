@@ -10,6 +10,7 @@ def viewer(out, rows, meta):
 
     page = (
         read("main.html")
+        .replace("AUDIT_PANEL", read("audit.html"))
         .replace("MEASURE_PANEL", read("measure.html"))
         .replace("OVERLAY_JS", read("overlay.js"))
     )
@@ -152,3 +153,58 @@ def pdf(out, project):
                 text(790, 32, c.getPageNumber())
                 c.showPage()
     c.save()
+
+
+def avif_photo(path):
+    from io import BytesIO
+    from PIL import Image, ImageOps
+
+    with Image.open(path, formats=("JPEG", "PNG", "WEBP", "AVIF", "HEIF")) as original:
+        image = ImageOps.exif_transpose(original).convert("RGB")
+        image.info.clear()
+        buf = BytesIO()
+        image.save(buf, "AVIF", quality=65, speed=7, max_threads=2)
+        return buf.getvalue()
+
+
+def attach_photos(meta, project, folder):
+    """Embed explicitly listed copies only. Never serialize paths or EXIF."""
+    import base64
+    from pillow_heif import register_heif_opener
+
+    register_heif_opener()
+
+    images = meta["images"] = []
+    cache = {}
+
+    def media(filename):
+        if filename not in cache:
+            path = (folder / filename).resolve()
+            if path.parent != folder.resolve():
+                raise ValueError("Zdjęcie poza katalogiem")
+            if filename.endswith(".mp4"):
+                raw = path.read_bytes()
+                if raw[4:8] != b"ftyp":
+                    raise ValueError("Nieprawidłowy plik MP4")
+                uri = "data:video/mp4;base64," + base64.b64encode(raw).decode()
+            else:
+                uri = "data:image/avif;base64," + base64.b64encode(avif_photo(path)).decode()
+            cache[filename] = len(images)
+            images.append(uri)
+        return cache[filename]
+
+    def photo(f):
+        if isinstance(f, str):
+            return [media(f)]
+        return [media(f["file"]), f["x"], f["y"]]
+
+    views = iter(meta["walls"])
+    for room in project["rooms"]:
+        for wall in room["walls"]:
+            if not wall.get("items"):
+                continue
+            for idx, item in zip(next(views)[5], wall["items"], strict=True):
+                detail = meta["details"][idx]
+                if "clip" in item:
+                    detail["clip"] = media(item["clip"])
+                detail["photos"] = [photo(f) for f in item.get("photos", [])]

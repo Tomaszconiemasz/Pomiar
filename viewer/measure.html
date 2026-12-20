@@ -39,9 +39,11 @@
 <div class="options">
 <label><input type="checkbox" id="positionOn" checked>Położenie</label>
 <label><input type="checkbox" id="sizeOn" checked>Wymiary elementu</label>
+<button id="fotoMeter" hidden>Foto</button>
 <select id="layoutPick" aria-label="Sposób prezentacji"><option>Rysunek i tabela</option><option>Tylko rysunek</option><option>Tylko tabela</option></select>
 </div>
 <details><summary>Wybierz widoczne odległości i wymiary</summary><div class="options" id="fields"></div></details>
+<div id="evidence"><b>Wymiary źródłowe · od krawędzi</b><div id="facts"></div></div>
 <div class="drawing" id="drawing"><svg id="scheme" aria-label="Widok ściany z wymiarami"></svg>
 <svg id="detail" viewBox="0 0 260 210" aria-label="Schemat wybranego elementu"></svg></div>
 <div id="values"></div>
@@ -104,9 +106,10 @@ function paint(){
  edgeRow.hidden=!positionOn.checked
  modePick.disabled=!positionOn.checked
  checks.forEach((box,k)=>box.disabled=!(k<4?positionOn:sizeOn).checked)
- const depthEstimated=data[i][10]
- const number=k=>(k===6&&depthEstimated?'≈ ':'')+mm(dim[k])
- values.innerHTML=table?captions.map((n,k)=>enabled(k)?'<div class="'+(k>=4?'dimension':'')+'">'+n+'<b>'+number(k)+'</b></div>':'').join(''):''
+ evidenceFor(i,[x,y,w,h,depth])
+ const states=dimensionLabels(i,mode)
+ const number=k=>(states[k]==='check'?'? ':['estimated','unknown'].includes(states[k])?'≈ ':'')+mm(dim[k])
+ values.innerHTML=table?captions.map((n,k)=>enabled(k)?'<div class="'+(k>=4?'dimension':'')+'">'+n+'<b>'+number(k)+'</b><small style="color:'+colorsByStatus[states[k]]+'">'+statusNames[states[k]]+'</small></div>':'').join(''):''
  detail.toggleAttribute('hidden',![4,5,6].some(enabled))
  detail.innerHTML=`<g fill="#a44015" text-anchor="middle" font-size="14" font-weight="600">
  <text x="130" y="21" fill="#576765" font-size="12">Detal bez skali</text>
@@ -146,7 +149,7 @@ function paint(){
  reading={i,axis,W,H,x,y,w,h,dim,enabled,number,ref,dist}
  setButtons();overlay()
  scheme.innerHTML=svg
- remarks.textContent=[!captions.some((_,k)=>enabled(k))?'Włącz wybrane odległości lub wymiary, żeby zobaczyć liczby.':'',enabled(6)?'Głębokość bryły prostopadle do ściany. ≈ oznacza wartość umowną lub szacowaną.':'',enabled(3)?'Wysokość sufitu jest robocza.':'',mode===0&&positionOn.checked?'Środek oznacza środek obrysu.':'',data[i][8],ref&&ref[3]!=null?data[ref[3]][8]:''].filter(Boolean).join(' · ')
+ remarks.textContent=[!captions.some((_,k)=>enabled(k))?'Włącz wybrane odległości lub wymiary, żeby zobaczyć liczby.':'',enabled(6)?'Głębokość bryły prostopadle do ściany. ≈ oznacza wartość umowną lub szacowaną.':'',mode===0&&positionOn.checked?'Środek oznacza środek obrysu.':'',data[i][8],ref&&ref[3]!=null?data[ref[3]][8]:''].filter(Boolean).join(' · ')
 }
 scheme.onclick=t=>{if(t.target.dataset.id){partPick.value=t.target.dataset.id;changePart()}}
 wallPick.onchange=()=>measure(walls[wallPick.selectedIndex][5][0])

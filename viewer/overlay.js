@@ -6,6 +6,7 @@ function select3D(i){
  const [n,c,x,y,z,w,h,d,note,k]=data[i]
  const measurable=wallFor(i)>=0
  if(measurable&&reading?.i!==i)measure(i,false)
+ if(measurable)bindGallery(foto3D,i)
  controls3D.hidden=!measurable
  info.textContent=names[k]+' / '+titleOf(i)+(measurable?' · '+walls[wallFor(i)][0].split(' · ')[1]:' · '+mm(Math.max(w,d))+' długości · '+mm(h)+' wysokości')+(note?' · '+note:'')
  draw()

@@ -7,18 +7,31 @@
  "length":{"type":"number","exclusiveMinimum":0,"maximum":30000},
  "point":{"type":"number","minimum":-30000,"maximum":30000},
  "offset":{"type":"number","minimum":0,"maximum":30000},
+ "status":{"type":"object","propertyNames":{"enum":["left","bottom","width","height","depth","x","z"]},"additionalProperties":{"enum":["verified","calculated","estimated","check","read"]}},
+ "filename":{"type":"string","pattern":"^[a-zA-Z0-9_-]+[.](?:[jJ][pP][eE]?[gG]|[pP][nN][gG]|[wW][eE][bB][pP]|[aA][vV][iI][fF]|[hH][eE][iI][cCfF])$"},
+ "percent":{"type":"number","minimum":0,"maximum":100},
+ "photos":{"type":"array","uniqueItems":true,"items":{"oneOf":[{"$ref":"#/$defs/filename"},{"type":"object","additionalProperties":false,"required":["file","x","y"],"properties":{"file":{"$ref":"#/$defs/filename"},"x":{"$ref":"#/$defs/percent"},"y":{"$ref":"#/$defs/percent"}}}]}},
+ "clip":{"type":"string","pattern":"^[a-zA-Z0-9_-]+[.]mp4$"},
+ "profile":{"type":"object","additionalProperties":false,"required":["kind","samples"],"properties":{
+ "kind":{"enum":["width","plumb","bow","floor","ceiling","angle","diagonal"]},
+ "name":{"$ref":"#/$defs/name"},
+ "samples":{"type":"array","minItems":1,"items":{"type":"array","minItems":2,"maxItems":2,"prefixItems":[{"$ref":"#/$defs/offset"},{"$ref":"#/$defs/point"}]}}}},
  "room":{"type":"object","additionalProperties":false,"required":["name","walls"],"properties":{
  "name":{"$ref":"#/$defs/name"},
+ "closed":{"type":"boolean"},
  "floors":{"type":"array","items":{"type":"array","minItems":4,"maxItems":4,"prefixItems":[{"$ref":"#/$defs/point"},{"$ref":"#/$defs/point"},{"$ref":"#/$defs/length"},{"$ref":"#/$defs/length"}]}},
  "walls":{"type":"array","minItems":1,"items":{"$ref":"#/$defs/wall"}}}},
  "wall":{"type":"object","additionalProperties":false,"required":["name","x","z","direction","width","height","depth","source","estimated"],"properties":{
  "name":{"$ref":"#/$defs/name"},"x":{"$ref":"#/$defs/point"},"z":{"$ref":"#/$defs/point"},"direction":{"enum":["+x","-x","+z","-z"]},
  "width":{"$ref":"#/$defs/length"},"height":{"$ref":"#/$defs/length"},"depth":{"$ref":"#/$defs/length"},
  "source":{"type":"string","minLength":1},"estimated":{"type":"boolean"},
- "openings":{"type":"array","items":{"$ref":"#/$defs/rect"}},
+ "segments":{"type":"array","minItems":1,"items":{"$ref":"#/$defs/length"}},
+ "profiles":{"type":"array","items":{"$ref":"#/$defs/profile"}},
+ "photos":{"$ref":"#/$defs/photos"},"status":{"$ref":"#/$defs/status"},
+ "openings":{"type":"array","items":{"allOf":[{"$ref":"#/$defs/rect"}],"properties":{"estimated":{"type":"boolean"}}}},
  "items":{"type":"array","items":{"$ref":"#/$defs/item"}}}},
  "rect":{"type":"object","required":["left","bottom","width","height"],"properties":{"left":{"$ref":"#/$defs/offset"},"bottom":{"$ref":"#/$defs/offset"},"width":{"$ref":"#/$defs/length"},"height":{"$ref":"#/$defs/length"}}},
  "item":{"allOf":[{"$ref":"#/$defs/rect"}],"unevaluatedProperties":false,"required":["name","kind","depth","source","estimated"],"properties":{
- "name":{"$ref":"#/$defs/name"},"kind":{"enum":["electric","water","hot","drain","vent","fixture","other"]},"depth":{"$ref":"#/$defs/length"},"estimated":{"type":"boolean"},"source":{"type":"string","minLength":1},"note":{"type":"string","maxLength":180}}}
+ "name":{"$ref":"#/$defs/name"},"clip":{"$ref":"#/$defs/clip"},"photos":{"$ref":"#/$defs/photos"},"status":{"$ref":"#/$defs/status"},"kind":{"enum":["electric","water","hot","drain","vent","fixture","other"]},"depth":{"$ref":"#/$defs/length"},"estimated":{"type":"boolean"},"source":{"type":"string","minLength":1},"note":{"type":"string","maxLength":180}}}
  }
 }

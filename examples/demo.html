@@ -55,7 +55,7 @@ aside{display:block;padding:5px 8px}nav{overflow:auto;scrollbar-width:none}nav b
 }
 @media(max-height:550px){.heading,.hint{display:none}.dock{bottom:6px}}
 </style>
-<header><svg class="logo" viewBox="0 0 40 40" fill="none" stroke="#262923" stroke-width="2.2"><path d="M3 12 20 3l17 9v17l-17 9-17-9zM3 12l17 9 17-9M20 21v17M11 16v9l9 5M11 16l17-9"/><path stroke="#b8512c" d="M27 18v8l10-5"/></svg><div class="brand">Pomiar</div><div class="meta">Inwentaryzacja mieszkania</div><button class="primary" data-icon="rule" onclick="measure(sel?.userData.i)">Zmierz odległość</button></header>
+<header><svg class="logo" viewBox="0 0 40 40" fill="none" stroke="#262923" stroke-width="2.2"><path d="M3 12 20 3l17 9v17l-17 9-17-9zM3 12l17 9 17-9M20 21v17M11 16v9l9 5M11 16l17-9"/><path stroke="#b8512c" d="M27 18v8l10-5"/></svg><div class="brand">Pomiar</div><div class="meta">Inwentaryzacja mieszkania</div><button id="auditBtn">Kontrola</button><button class="primary" data-icon="rule" onclick="measure(sel?.userData.i)">Zmierz odległość</button></header>
 <aside><div class="eyebrow">Pomieszczenia</div><nav id="rooms"></nav><div class="pick"><div class="eyebrow">Instalacje i detale</div><select id="quickPick" aria-label="Wybierz element w 3D"></select></div>
 <div class="note"><strong>Wymiary w milimetrach</strong>Pozycje od gotowej posadzki. Sprawdź wartości szacowane przed produkcją.</div></aside>
 <main id="stage"><div class="heading"><div class="eyebrow" id="viewName"></div><h1 id="roomName"></h1></div>
@@ -66,7 +66,7 @@ aside{display:block;padding:5px 8px}nav{overflow:auto;scrollbar-width:none}nav b
 <footer hidden><div id="controls3D" hidden>
 <button id="posBtn">Położenie</button><button id="sizeBtn">Wymiary</button>
 <select id="mode3D" aria-label="Mierz do"><option>Do środka</option><option>Do bliższego brzegu</option><option>Do dalszego brzegu</option></select>
-<button onclick="focus3D()">Wycentruj</button><button onclick="measure(sel.userData.i)">Ustaw wymiary</button><button onclick="clearSelection();draw()">Ukryj pomiar</button></div><div class="line"><div id="info"></div><button id="closeInfo" onclick="clearSelection();draw()">Zamknij</button></div></footer></main>
+<button onclick="focus3D()">Wycentruj</button><button onclick="measure(sel.userData.i)">Wymiary</button><button id="foto3D" hidden>Foto</button><button onclick="clearSelection();draw()">Ukryj pomiar</button></div><div class="line"><div id="info"></div><button id="closeInfo" onclick="clearSelection();draw()">Zamknij</button></div></footer></main>
 <script>/* The MIT License
 
 Copyright © 2010-2023 three.js authors
@@ -101,7 +101,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
 const data=[["Aneks", "dec29e", 0, -30, 0, 3600, 30, 3000, "", 1, false], ["Zlew", "dfded7", 0, 0, -120, 3600, 2600, 120, "", 1, false], ["Gniazdo", "f7af24", 450, 1060, 0, 150, 80, 16, "Pomiar cz\u0119\u015bciowo szacowany. G\u0142\u0119boko\u015b\u0107 przybli\u017cona", 1, true], ["Zaw\u00f3r zimnej wody", "218bd3", 1580, 520, 0, 55, 55, 88, "", 1, false], ["Odp\u0142yw", "526674", 1700, 310, 0, 75, 140, 125, "", 1, false], ["Boczna", "dfded7", -120, 0, 0, 120, 2600, 3000, "", 1, false], ["Kratka", "12ac97", 0, 2170, 1750, 35, 200, 200, "", 1, false], ["Pracownia", "dec29e", 3600, -30, 0, 3200, 30, 3000, "", 2, false], ["Okienna", "dfded7", 3600, 0, -120, 800, 2600, 120, "", 2, false], ["Okienna", "dfded7", 6000, 0, -120, 800, 2600, 120, "", 2, false], ["Okienna", "dfded7", 4400, 0, -120, 1600, 900, 120, "", 2, false], ["Okienna", "dfded7", 4400, 2300, -120, 1600, 300, 120, "", 2, false], ["Grzejnik", "ae80c6", 4550, 160, 0, 1300, 540, 110, "", 2, false], ["Prawa", "dfded7", 6800, 0, 0, 120, 2600, 3000, "", 2, false], ["W\u0142\u0105cznik", "f7af24", 6790, 1150, 2200, 10, 80, 80, "", 2, false]],T=THREE,s=new T.Scene(),r=new T.WebGLRenderer({antialias:true,alpha:true}),cam=new T.OrthographicCamera(-1,1,1,-1,1,110000),el=r.domElement;
 stage.append(el);r.setPixelRatio(Math.min(2,devicePixelRatio));
 s.add(new T.HemisphereLight(0xffffff,0xcbc4ba,2.14));let sun=new T.DirectionalLight(0xfff6e8,1.58);sun.position.set(-6800,15000,7900);s.add(sun);
-const {names,locations,walls}={"names": ["Ca\u0142o\u015b\u0107", "Aneks", "Pracownia"], "walls": [["Aneks \u00b7 Zlew", 2, 0, 3600, 2600, [2, 3, 4]], ["Aneks \u00b7 Boczna", -4, 3000, 3000, 2600, [6]], ["Pracownia \u00b7 Okienna", 2, 3600, 3200, 2600, [12]], ["Pracownia \u00b7 Prawa", 4, 0, 3000, 2600, [14]]], "locations": [[1740.0, 1440.0], [5260.0, 1440.0]]},dims=names
+const {names,locations,walls,report,details,images}={"names": ["Ca\u0142o\u015b\u0107", "Aneks", "Pracownia"], "walls": [["Aneks \u00b7 Zlew", 2, 0, 3600, 2600, [2, 3, 4]], ["Aneks \u00b7 Boczna", -4, 3000, 3000, 2600, [6]], ["Pracownia \u00b7 Okienna", 2, 3600, 3200, 2600, [12]], ["Pracownia \u00b7 Prawa", 4, 0, 3000, 2600, [14]]], "locations": [[1740.0, 1440.0], [5260.0, 1440.0]], "details": {"2": {"status": {"left": "unknown", "bottom": "unknown", "width": "unknown", "height": "unknown", "depth": "unknown"}, "wall": {"x": "read", "z": "read", "width": "read", "height": "read", "depth": "read"}}, "3": {"status": {"left": "read", "bottom": "read", "width": "read", "height": "read", "depth": "read"}, "wall": {"x": "read", "z": "read", "width": "read", "height": "read", "depth": "read"}}, "4": {"status": {"left": "read", "bottom": "read", "width": "read", "height": "read", "depth": "read"}, "wall": {"x": "read", "z": "read", "width": "read", "height": "read", "depth": "read"}}, "6": {"status": {"left": "read", "bottom": "read", "width": "read", "height": "read", "depth": "read"}, "wall": {"x": "read", "z": "read", "width": "read", "height": "read", "depth": "read"}}, "12": {"status": {"left": "read", "bottom": "read", "width": "read", "height": "read", "depth": "read"}, "wall": {"x": "read", "z": "read", "width": "read", "height": "read", "depth": "read"}}, "14": {"status": {"left": "read", "bottom": "read", "width": "read", "height": "read", "depth": "read"}, "wall": {"x": "read", "z": "read", "width": "read", "height": "read", "depth": "read"}}}, "report": [{"text": "Aneks \u00b7 Zlew \u00b7 Gniazdo \u00b7 Od lewej 450 mm \u00b7 brak pewno\u015bci", "issue": true, "item": 2}, {"text": "Aneks \u00b7 Zlew \u00b7 Gniazdo \u00b7 Od posadzki 1060 mm \u00b7 brak pewno\u015bci", "issue": true, "item": 2}, {"text": "Aneks \u00b7 Zlew \u00b7 Gniazdo \u00b7 Szeroko\u015b\u0107 150 mm \u00b7 brak pewno\u015bci", "issue": true, "item": 2}, {"text": "Aneks \u00b7 Zlew \u00b7 Gniazdo \u00b7 Wysoko\u015b\u0107 80 mm \u00b7 brak pewno\u015bci", "issue": true, "item": 2}, {"text": "Aneks \u00b7 Zlew \u00b7 Gniazdo \u00b7 G\u0142\u0119boko\u015b\u0107 16 mm \u00b7 brak pewno\u015bci", "issue": true, "item": 2}]},dims=names
 let zone=0,zoom,a,e,low,center,size,start,sel;
 const paths={
 rule:'M3 16 16 3l5 5L8 21zM7 12l3 3m0-6 2 2m1-5 3 3',
@@ -248,6 +248,119 @@ el.onwheel=t=>{zoom=Math.min(9,Math.max(.4,zoom*Math.exp(-t.deltaY*.001)));draw(
 el.onpointerup=t=>{let p=start;start=null;if(!p||Math.hypot(t.clientX-p[0],t.clientY-p[1])>5)return;let ray=new T.Raycaster();ray.setFromCamera({x:t.offsetX/el.clientWidth*2-1,y:1-2*t.offsetY/el.clientHeight},cam);let hit=ray.intersectObjects(objects.filter(o=>o.visible&&!faded.includes(o)),false)[0];if(!hit){clearSelection();draw();return}select3D(hit.object.userData.i)}
 </script>
 <style>
+#audit,#galleryDialog,#photoView{border:0;border-radius:16px;background:#f8f6f0;color:var(--ink);width:min(720px,95vw);max-height:92dvh}
+#audit::backdrop,#galleryDialog::backdrop,#photoView::backdrop{background:#102f3966}
+#audit article,#evidence{background:white;padding:12px;border-radius:10px;margin:8px 0;line-height:1.55}
+#audit article[data-issue=true]{border-left:4px solid #bd6124}
+#audit button,#evidence button{color:#883b1c;background:#f4e9e1}
+.auditHead,#facts{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.auditHead{justify-content:space-between;margin-bottom:12px}
+#facts span{display:grid;font-size:12px;padding:4px 8px;border-left:3px solid currentColor}
+#gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(132px,100%),1fr));gap:10px}
+#gallery button{flex-direction:column;background:white;padding:6px;font-size:13px}
+#gallery img{width:100%;height:clamp(120px,24dvh,240px);object-fit:contain}
+#galleryDialog .auditHead{position:sticky;top:0;background:#f8f6f0}
+#fotoMeter{background:#f3eae2;color:#873d1e}
+#photoView{width:96vw;padding:8px}
+#photoView button{position:sticky;top:0;left:0;background:white;z-index:1}
+#photoView img{display:block;max-width:100%;margin:auto;cursor:zoom-in}
+#photoFrame{position:relative;width:fit-content;max-width:100%;margin:auto}
+#photoFrame.full,#photoFrame.full img{max-width:none;cursor:zoom-out}
+#photoMark{position:absolute;width:34px;height:34px;border:3px solid #e34f18;box-shadow:0 0 0 2px white;border-radius:50%;transform:translate(-50%,-50%);pointer-events:none}
+#photoView video{max-width:100%;max-height:76dvh}
+@media(max-width:480px){header .logo{display:none}#auditBtn{font-size:12px;padding:6px}}
+@media(max-width:360px){header .brand{display:none}}
+</style>
+<dialog id="audit">
+<div class="auditHead"><b>Kontrola pomiaru</b><button onclick="audit.close()">Zamknij</button></div>
+<label><input id="issuesOnly" type="checkbox"> Pokaż tylko miejsca do sprawdzenia</label>
+<p>Raport obejmuje tylko podane kontrole. Profile pokazują odczyty punktowe. Bryły w 3D i PRO100 pozostają prostokątne.</p>
+<div id="findings"></div>
+</dialog>
+<dialog id="galleryDialog" aria-labelledby="galleryTitle">
+<div class="auditHead"><b id="galleryTitle"></b><button onclick="galleryDialog.close()">Zamknij</button></div>
+<div id="gallery"></div>
+</dialog>
+<dialog id="photoView"><button onclick="photoView.close()">Zamknij</button><p id="photoCaption"></p><video controls hidden id="film"></video><div id="photoFrame"><i id="photoMark" hidden></i><img id="photoFull" alt="Zdjęcie pomiarowe" onclick="photoFrame.classList.toggle('full')"></div></dialog>
+<script>
+const statusNames={verified:'Potwierdzony',read:'Odczyt',calculated:'Obliczony',estimated:'Szacunek',check:'Sprawdź',unknown:'Brak pewności'}
+const colorsByStatus={verified:'#17634c',read:'#465655',calculated:'#235999',estimated:'#995000',check:'#ab2929',unknown:'#995000'}
+function renderReport(){
+ findings.replaceChildren()
+ for(const row of report){
+  if(issuesOnly.checked&&!row.issue)continue
+  const article=document.createElement('article')
+  article.dataset.issue=row.issue
+  article.textContent=row.text
+  if(row.item!=null){
+   const button=document.createElement('button')
+   button.textContent='Pokaż element'
+   button.onclick=()=>{audit.close();placeFromList(row.item);measure(row.item)}
+   article.append(button)
+  }
+  findings.append(article)
+ }
+ if(!findings.children.length)findings.textContent='Brak pozycji dla tego widoku.'
+}
+issuesOnly.onchange=renderReport
+auditBtn.onclick=()=>{renderReport();audit.showModal()}
+auditBtn.textContent='Kontrola · '+report.filter(r=>r.issue).length
+photoView.onclose=()=>film.pause()
+function bindGallery(button,i){
+ const entry=details[i],count=entry.photos?.length||0
+ button.hidden=!count&&entry.clip==null
+ button.textContent=count?'Foto ('+count+')':'Film'
+ button.onclick=()=>showGallery(i)
+}
+function openPhoto(i,id,x,y){
+ photoCaption.textContent=titleOf(i)+ (data[i][8]?" · "+data[i][8]:"")
+ film.hidden=true;photoFrame.hidden=false
+ photoMark.hidden=x==null
+ if(x!=null){photoMark.style.left=x+'%';photoMark.style.top=y+'%'}
+ photoFull.src=images[id];photoFrame.className='';photoView.showModal();photoView.scrollTo(0,0)
+}
+function evidenceFor(i,raw){
+ const entry=details[i]
+ facts.replaceChildren()
+ for(const [k,key] of ['left','bottom','width','height','depth'].entries()){
+  const state=entry.status[key],span=document.createElement('span'),b=document.createElement('b')
+  span.style.color=colorsByStatus[state]
+  b.textContent=['Lewy brzeg','Dolny brzeg','Szerokość','Wysokość','Głębokość'][k]+' · '+mm(raw[k])
+  span.append(b,statusNames[state]);facts.append(span)
+ }
+ bindGallery(fotoMeter,i)
+}
+function showGallery(i){
+ const entry=details[i]
+ galleryTitle.textContent=walls[wallFor(i)][0]+' · '+titleOf(i)
+ gallery.replaceChildren()
+ if(entry.clip!=null){
+  const button=document.createElement('button')
+  button.textContent='Pokaż fragment filmu'
+  button.onclick=()=>{photoCaption.textContent=titleOf(i);photoFrame.hidden=true;film.hidden=false;film.src=images[entry.clip];photoView.showModal()}
+  gallery.append(button)
+ }
+ for(const [n,[id,x,y]] of (entry.photos||[]).entries()){
+  const button=document.createElement('button'),img=new Image()
+  img.alt='';img.src=images[id]
+  button.append(img,'Zdjęcie '+(n+1))
+  button.onclick=()=>openPhoto(i,id,x,y)
+  gallery.append(button)
+ }
+ galleryDialog.showModal()
+ galleryDialog.scrollTop=0
+}
+function dimensionLabels(i,mode){
+ const {status:p,wall}=details[i]
+ const derive=(...states)=>['check','estimated','unknown'].find(s=>states.includes(s))||'calculated'
+ return [mode===1?p.left:derive(p.left,p.width),
+  derive(wall.width,p.left,mode===2?null:p.width),
+  mode===1?p.bottom:derive(p.bottom,p.height),
+  derive(wall.height,p.bottom,mode===2?null:p.height),p.width,p.height,p.depth]
+}
+</script>
+
+<style>
 #meter{border:0;border-radius:16px;background:#f8f6f0;color:#272923;width:min(960px,95vw);max-height:95dvh;padding:18px;box-shadow:0 12px 55px #102f3940}
 #meter::backdrop{background:#102f3966}
 #meter section{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
@@ -288,9 +401,11 @@ el.onpointerup=t=>{let p=start;start=null;if(!p||Math.hypot(t.clientX-p[0],t.cli
 <div class="options">
 <label><input type="checkbox" id="positionOn" checked>Położenie</label>
 <label><input type="checkbox" id="sizeOn" checked>Wymiary elementu</label>
+<button id="fotoMeter" hidden>Foto</button>
 <select id="layoutPick" aria-label="Sposób prezentacji"><option>Rysunek i tabela</option><option>Tylko rysunek</option><option>Tylko tabela</option></select>
 </div>
 <details><summary>Wybierz widoczne odległości i wymiary</summary><div class="options" id="fields"></div></details>
+<div id="evidence"><b>Wymiary źródłowe · od krawędzi</b><div id="facts"></div></div>
 <div class="drawing" id="drawing"><svg id="scheme" aria-label="Widok ściany z wymiarami"></svg>
 <svg id="detail" viewBox="0 0 260 210" aria-label="Schemat wybranego elementu"></svg></div>
 <div id="values"></div>
@@ -353,9 +468,10 @@ function paint(){
  edgeRow.hidden=!positionOn.checked
  modePick.disabled=!positionOn.checked
  checks.forEach((box,k)=>box.disabled=!(k<4?positionOn:sizeOn).checked)
- const depthEstimated=data[i][10]
- const number=k=>(k===6&&depthEstimated?'≈ ':'')+mm(dim[k])
- values.innerHTML=table?captions.map((n,k)=>enabled(k)?'<div class="'+(k>=4?'dimension':'')+'">'+n+'<b>'+number(k)+'</b></div>':'').join(''):''
+ evidenceFor(i,[x,y,w,h,depth])
+ const states=dimensionLabels(i,mode)
+ const number=k=>(states[k]==='check'?'? ':['estimated','unknown'].includes(states[k])?'≈ ':'')+mm(dim[k])
+ values.innerHTML=table?captions.map((n,k)=>enabled(k)?'<div class="'+(k>=4?'dimension':'')+'">'+n+'<b>'+number(k)+'</b><small style="color:'+colorsByStatus[states[k]]+'">'+statusNames[states[k]]+'</small></div>':'').join(''):''
  detail.toggleAttribute('hidden',![4,5,6].some(enabled))
  detail.innerHTML=`<g fill="#a44015" text-anchor="middle" font-size="14" font-weight="600">
  <text x="130" y="21" fill="#576765" font-size="12">Detal bez skali</text>
@@ -395,7 +511,7 @@ function paint(){
  reading={i,axis,W,H,x,y,w,h,dim,enabled,number,ref,dist}
  setButtons();overlay()
  scheme.innerHTML=svg
- remarks.textContent=[!captions.some((_,k)=>enabled(k))?'Włącz wybrane odległości lub wymiary, żeby zobaczyć liczby.':'',enabled(6)?'Głębokość bryły prostopadle do ściany. ≈ oznacza wartość umowną lub szacowaną.':'',enabled(3)?'Wysokość sufitu jest robocza.':'',mode===0&&positionOn.checked?'Środek oznacza środek obrysu.':'',data[i][8],ref&&ref[3]!=null?data[ref[3]][8]:''].filter(Boolean).join(' · ')
+ remarks.textContent=[!captions.some((_,k)=>enabled(k))?'Włącz wybrane odległości lub wymiary, żeby zobaczyć liczby.':'',enabled(6)?'Głębokość bryły prostopadle do ściany. ≈ oznacza wartość umowną lub szacowaną.':'',mode===0&&positionOn.checked?'Środek oznacza środek obrysu.':'',data[i][8],ref&&ref[3]!=null?data[ref[3]][8]:''].filter(Boolean).join(' · ')
 }
 scheme.onclick=t=>{if(t.target.dataset.id){partPick.value=t.target.dataset.id;changePart()}}
 wallPick.onchange=()=>measure(walls[wallPick.selectedIndex][5][0])
@@ -413,6 +529,7 @@ function select3D(i){
  const [n,c,x,y,z,w,h,d,note,k]=data[i]
  const measurable=wallFor(i)>=0
  if(measurable&&reading?.i!==i)measure(i,false)
+ if(measurable)bindGallery(foto3D,i)
  controls3D.hidden=!measurable
  info.textContent=names[k]+' / '+titleOf(i)+(measurable?' · '+walls[wallFor(i)][0].split(' · ')[1]:' · '+mm(Math.max(w,d))+' długości · '+mm(h)+' wysokości')+(note?' · '+note:'')
  draw()
