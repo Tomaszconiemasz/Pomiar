@@ -41,6 +41,7 @@ footer{width:max-content;max-width:96%;flex-direction:column;bottom:3%;padding:1
 #controls3D{display:flex;flex-wrap:wrap;justify-content:center;gap:4px}
 [hidden]{display:none!important}
 #info{font-size:12px;line-height:1.4;padding:3px 8px;max-width:670px;text-align:center}
+#boot{position:absolute;inset:38% 8% auto;text-align:center;font-size:17px;line-height:1.5;animation:boot 0s 4s both}@keyframes boot{from{opacity:0}to{opacity:1}}
 .hint{position:absolute;bottom:1.7%;width:100%;text-align:center;pointer-events:none;font-size:11px;color:#68685e}
 #meter{font-size:14px}#meter button{background:var(--ink);color:white}
 @media(max-width:950px){
@@ -50,18 +51,18 @@ aside{flex-direction:row;padding:6px 10px;gap:8px;align-items:center;border-bott
 @media(max-width:700px){
 header{padding:0 12px;gap:6px}.brand{font-size:17px}.logo{width:28px}.meta,.hint,nav .icon{display:none}.primary{font-size:12px;padding:10px}
 aside{display:block;padding:5px 8px}nav{overflow:auto;scrollbar-width:none}nav button{padding:9px 7px;font-size:12px}.pick{margin-top:5px}
-.heading{top:16px}.heading .eyebrow{font-size:9px}.tools{top:12px;padding:2px;grid-template-columns:repeat(2,1fr)}.tools button{padding:7px}.dock{bottom:16px}.dock button{padding:10px;font-size:12px;gap:6px}#pins button{font-size:10px;padding:4px 6px;gap:4px}
+.heading{top:16px}.heading .eyebrow{font-size:9px}.tools{top:12px;padding:2px;grid-template-columns:repeat(2,1fr)}.tools button{padding:7px}.dock{bottom:16px}.dock button{padding:10px;font-size:12px;gap:6px}.dock:has(#skinBtn:not([hidden])) svg{display:none}#pins button{font-size:10px;padding:4px 6px;gap:4px}
 #controls3D>*{font-size:11px;padding:6px}#info{font-size:11px}footer{padding:5px;bottom:8px}
 }
 @media(max-height:550px){.heading,.hint{display:none}.dock{bottom:6px}}
 </style>
-<header><svg class="logo" viewBox="0 0 40 40" fill="none" stroke="#262923" stroke-width="2.2"><path d="M3 12 20 3l17 9v17l-17 9-17-9zM3 12l17 9 17-9M20 21v17M11 16v9l9 5M11 16l17-9"/><path stroke="#b8512c" d="M27 18v8l10-5"/></svg><div class="brand">Pomiar</div><div class="meta">Inwentaryzacja mieszkania</div><button id="libraryBtn" hidden>Galeria</button><button id="auditBtn">Kontrola</button><button class="primary" data-icon="rule" onclick="measure(sel?.userData.i)">Zmierz odległość</button></header>
+<header><svg class="logo" viewBox="0 0 40 40" fill="none" stroke="#262923" stroke-width="2.2"><path d="M3 12 20 3l17 9v17l-17 9-17-9zM3 12l17 9 17-9M20 21v17M11 16v9l9 5M11 16l17-9"/><path stroke="#b8512c" d="M27 18v8l10-5"/></svg><div class="brand">Pomiar</div><div class="meta">Inwentaryzacja mieszkania</div><button id="rendersBtn" hidden>Rendery</button><button id="libraryBtn" hidden>Galeria</button><button id="auditBtn">Kontrola</button><button class="primary" data-icon="rule" onclick="measure(sel?.userData.i)">Zmierz odległość</button></header>
 <aside><div class="eyebrow">Pomieszczenia</div><nav id="rooms"></nav><div class="pick"><div class="eyebrow">Instalacje i detale</div><select id="quickPick" aria-label="Wybierz element w 3D"></select></div>
 <div class="note"><strong>Wymiary w milimetrach</strong>Pozycje od gotowej posadzki. Sprawdź wartości szacowane przed produkcją.</div></aside>
-<main id="stage"><div class="heading"><div class="eyebrow" id="viewName"></div><h1 id="roomName"></h1></div>
+<main id="stage"><p id="boot">Podgląd pliku nie uruchamia modelu 3D. Otwórz ten plik w przeglądarce, np. Safari lub Chrome.</p><div class="heading"><div class="eyebrow" id="viewName"></div><h1 id="roomName"></h1></div>
 <div class="tools"><button data-icon="plus" title="Powiększ" onclick="zoom*=1.24;draw()"></button><button data-icon="minus" title="Pomniejsz" onclick="zoom/=1.24;draw()"></button><button data-icon="reset" title="Resetuj widok" onclick="show(zone)"></button><button data-icon="pin" id="pinToggle" title="Pokaż lub ukryj nazwy" onclick="labelsOn=!labelsOn;draw()"></button></div>
 <svg id="marks" aria-label="Wymiary w 3D"></svg><div id="pins"></div>
-<div class="dock" id="dock"><button data-icon="cube" id="viewBtn" onclick="show(zone)">Widok 3D</button><button data-icon="plan" id="planBtn" onclick="topview()">Rzut z góry</button><button id="cut" onclick="low=!low;update()"></button></div>
+<div class="dock" id="dock"><button data-icon="cube" id="viewBtn" onclick="show(zone)">Widok 3D</button><button data-icon="plan" id="planBtn" onclick="topview()">Rzut z góry</button><button id="cut" onclick="low=!low;update()"></button><button id="skinBtn" data-icon="skin" hidden>Schemat</button></div>
 <div class="hint" id="hint">Przeciągnij, aby obrócić　 /　 Przewiń, aby przybliżyć　 /　 Kliknij element, aby zmierzyć</div>
 <footer hidden><div id="controls3D" hidden>
 <button id="posBtn">Położenie</button><button id="sizeBtn">Wymiary</button>
@@ -73,7 +74,7 @@ THREE_CODE
 const data=DATA_JSON,T=THREE,s=new T.Scene(),r=new T.WebGLRenderer({antialias:true,alpha:true}),cam=new T.OrthographicCamera(-1,1,1,-1,1,110000),el=r.domElement;
 stage.append(el);r.setPixelRatio(Math.min(2,devicePixelRatio));
 s.add(new T.HemisphereLight(0xffffff,0xcbc4ba,2.14));let sun=new T.DirectionalLight(0xfff6e8,1.58);sun.position.set(-6800,15000,7900);s.add(sun);
-const {names,locations,walls,report,details,images,library={},sources=[],thumbs=[]}=PROJECT_JSON,dims=names
+const {names,locations,walls,report,details,images,library={},sources=[],thumbs=[],renders=[],scene}=PROJECT_JSON,dims=names
 let zone=0,zoom,a,e,low,center,size,start,sel;
 const paths={
 rule:'M3 16 16 3l5 5L8 21zM7 12l3 3m0-6 2 2m1-5 3 3',
@@ -82,6 +83,7 @@ pin:'M4 4h16v13h-6l-3 4v-4H4zM8 9h8m-8 4h4',
 cube:'M3 7l9-5 9 5v10l-9 5-9-5zM3 7l9 5 9-5m-9 5v10',
 plan:'M3 3h18v18H3zM10 3v9H3m7 4v5m5-12h6',
 layers:'M2 8l10-5 10 5-10 5zM2 12l10 5 10-5M2 16l10 5 10-5',
+skin:'M4 4h16v6H4zM12 10v4m-2 0h4v7h-4z',
 entry:'M3 21h18M6 21V3h12v18M14 12h1',
 kitchen:'M3 3h18v18H3zM3 9h18M9 9v12m4-8h4M7 6h1m5 0h4',
 sofa:'M5 11V7q0-3 3-3h8q3 0 3 3v4M3 18v-6a2 2 0 0 1 4 0v2h10v-2a2 2 0 0 1 4 0v6zM5 18v2m14-2v2',
@@ -100,8 +102,9 @@ function chromeView(){
  viewBtn.classList.toggle('active',!top);planBtn.classList.toggle('active',top)
  roomName.textContent=zone?names[zone]:'Całe mieszkanie'
  viewName.textContent=(top?'Rzut':'Model 3D')+'  /  '+(low?'Przekrój 760 mm':'Pełna wysokość')
- closeInfo.hidden=!controls3D.hidden;dock.hidden=hint.hidden=!!sel
- document.querySelector('footer').hidden=!sel
+ const open=!!sel||partNote
+ closeInfo.hidden=!controls3D.hidden;dock.hidden=hint.hidden=open
+ document.querySelector('footer').hidden=!open
  pinToggle.hidden=!!zone
  pinToggle.setAttribute('aria-pressed',labelsOn)
  pins.hidden=!!zone||!!sel||!labelsOn
@@ -166,7 +169,7 @@ function contactShadow(){
 
 let objects=data.map(([n,c,x,y,z,w,h,d],i)=>{
 let g=new T.BoxGeometry(w,h,d),m=new T.Mesh(g,new T.MeshLambertMaterial({color:y<0?0xffffff:c==='dfded7'?0xfffcf4:'#'+c,map:y<0?surface(c,x,z,w,d):null}));m.castShadow=y>=0;m.receiveShadow=true;m.position.set(x+w/2,y+h/2,z+d/2);m.userData.i=i;m.add(new T.LineSegments(new T.EdgesGeometry(g),new T.LineBasicMaterial({color:0x354952,transparent:true,opacity:y<0?0:.18})));s.add(m);return m})
-function draw(){let W=stage.clientWidth,H=stage.clientHeight,side=Math.max(size.y,size.x*H/W)/zoom;cam.top=side/2;cam.bottom=-cam.top;cam.right=side*W/H/2;cam.left=-cam.right;cam.updateProjectionMatrix();cam.position.copy(center).add(new T.Vector3(Math.sin(a)*Math.cos(e),Math.sin(e),Math.cos(a)*Math.cos(e)).multiplyScalar(50000));cam.lookAt(center);reveal();r.render(s,cam);chromeView();overlay()}
+function draw(){let W=stage.clientWidth,H=stage.clientHeight,side=Math.max(size.y,size.x*H/W)/zoom;cam.top=side/2;cam.bottom=-cam.top;cam.right=side*W/H/2;cam.left=-cam.right;cam.updateProjectionMatrix();cam.position.copy(center).add(new T.Vector3(Math.sin(a)*Math.cos(e),Math.sin(e),Math.cos(a)*Math.cos(e)).multiplyScalar(50000));cam.lookAt(center);reveal();dressScene();r.render(s,cam);chromeView();overlay()}
 function framePlan(){
  const W=stage.clientWidth,H=stage.clientHeight
  a=W/H<.8?-1.35:.31
@@ -200,7 +203,7 @@ if(!keep||!sel||!sel.visible)clearSelection()
 draw()}
 function clearSelection(){
 if(sel)sel.material.emissive.set(0)
-sel=null;controls3D.hidden=true;quickPick.selectedIndex=0
+sel=null;partNote=false;controls3D.hidden=true;quickPick.selectedIndex=0
 info.textContent=(dims[zone]||'Całość')+(low?' · Przekrój na 760 mm. Podnieś ściany, aby zobaczyć wyższe elementy.':' · Pełna wysokość')
 }
 function show(i){zone=i;
@@ -214,15 +217,47 @@ for(const [name,,,,,ids] of walls){
 zoom=1;a=.35;e=i?.76:1.01;low=false;[...rooms.children].forEach((b,j)=>b.className=i===j?'active':'');update();if(!i){framePlan();draw()}}
 function topview(){a=0;e=1.57079;zoom=1;low=true;update()}
 names.forEach((n,i)=>{let b=document.createElement('button');b.innerHTML=icon(i?'cube':'plan');b.append(n);b.onclick=()=>show(i);rooms.append(b)})
-el.onpointerdown=t=>{el.setPointerCapture(t.pointerId);start=[t.clientX,t.clientY,a,e]}
-el.onpointermove=t=>{if(start){a=start[2]-(t.clientX-start[0])*.008;e=Math.max(.02,Math.min(1.57079,start[3]+(t.clientY-start[1])*.007));draw()}}
+// Jeden palec obraca, dwa palce powiększają i przesuwają. Punkt między palcami zostaje w miejscu.
+const fingers=new Map()
+function pinch(){
+ const [p,q]=[...fingers.values()],box=el.getBoundingClientRect()
+ return {gap:Math.max(20,Math.hypot(p[0]-q[0],p[1]-q[1])),u:(p[0]+q[0])/2-box.left-box.width/2,v:(p[1]+q[1])/2-box.top-box.height/2}
+}
+const shift=(p,sign)=>{
+ const unit=(cam.right-cam.left)/el.clientWidth*sign
+ center.addScaledVector(new T.Vector3().setFromMatrixColumn(cam.matrixWorld,0),p.u*unit)
+ center.addScaledVector(new T.Vector3().setFromMatrixColumn(cam.matrixWorld,1),-p.v*unit)
+}
+let grip
+el.onpointerdown=t=>{
+ el.setPointerCapture(t.pointerId);fingers.set(t.pointerId,[t.clientX,t.clientY])
+ if(fingers.size===1)start=[t.clientX,t.clientY,a,e]
+ else{start=null;if(fingers.size===2)grip=pinch()}
+}
+el.onpointermove=t=>{
+ if(!fingers.has(t.pointerId))return
+ fingers.set(t.pointerId,[t.clientX,t.clientY])
+ if(fingers.size===2){
+  const next=pinch(),old=zoom
+  zoom=Math.min(Math.max(9,old),Math.max(Math.min(.4,old),old*next.gap/grip.gap))
+  shift(grip,1);shift(next,-old/zoom);grip=next;draw()
+ }else if(start){a=start[2]-(t.clientX-start[0])*.008;e=Math.max(.02,Math.min(1.57079,start[3]+(t.clientY-start[1])*.007));draw()}
+}
+function release(t){
+ fingers.delete(t.pointerId)
+ if(fingers.size===2)grip=pinch()
+ // Palec, który został po rozciąganiu, dalej obraca, ale nie zaznacza elementu.
+ if(fingers.size===1){const [[x,y]]=fingers.values();start=[x,y,a,e,true]}
+}
+el.onpointercancel=t=>{release(t);if(!fingers.size)start=null}
 el.onwheel=t=>{zoom=Math.min(9,Math.max(.4,zoom*Math.exp(-t.deltaY*.001)));draw()}
-el.onpointerup=t=>{let p=start;start=null;if(!p||Math.hypot(t.clientX-p[0],t.clientY-p[1])>5)return;let ray=new T.Raycaster();ray.setFromCamera({x:t.offsetX/el.clientWidth*2-1,y:1-2*t.offsetY/el.clientHeight},cam);let hit=ray.intersectObjects(objects.filter(o=>o.visible&&!faded.includes(o)),false)[0];if(!hit){clearSelection();draw();return}select3D(hit.object.userData.i)}
+el.onpointerup=t=>{let p=start;start=null;release(t);if(!p||p[4]||Math.hypot(t.clientX-p[0],t.clientY-p[1])>5)return;let ray=new T.Raycaster();ray.setFromCamera({x:t.offsetX/el.clientWidth*2-1,y:1-2*t.offsetY/el.clientHeight},cam);let hit=ray.intersectObjects(objects.filter(o=>o.visible&&!faded.includes(o)&&canPick(o)),false)[0];const part=pickPart(ray);if(part&&(!hit||part.distance<hit.distance-40)){partInfo(part);return}if(!hit){clearSelection();draw();return}select3D(hit.object.userData.i)}
 </script>
 AUDIT_PANEL
 MEASURE_PANEL
 <script>
 OVERLAY_JS
+SCENE_JS
 quickPick.onchange=()=>{if(quickPick.value)placeFromList(+quickPick.value);else{clearSelection();draw()}}
-document.querySelector(".primary").disabled=!walls.length;show(0);new ResizeObserver(()=>{r.setSize(stage.clientWidth,stage.clientHeight);if(!zone&&!sel&&zoom===1&&e===1.02)framePlan();draw()}).observe(stage)
+document.querySelector(".primary").disabled=!walls.length;show(0);boot.remove();new ResizeObserver(()=>{r.setSize(stage.clientWidth,stage.clientHeight);if(!zone&&!sel&&zoom===1&&e===1.02)framePlan();draw()}).observe(stage)
 </script>

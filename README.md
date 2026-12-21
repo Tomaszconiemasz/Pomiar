@@ -46,6 +46,22 @@ Po wybraniu punktu w 3D lub w miarce kliknij **Foto**. Liczba w nawiasie oznacza
 
 Prywatny HTML z multimediami utworzysz poleceniem `uv run pomiar.py pomiar.json --photos input/kopie -o output-prywatny`. Możesz użyć zdjęć z dowolnego telefonu lub aparatu w formacie JPEG, PNG, WebP, AVIF, HEIC lub HEIF. Generator zapisuje w HTML kopie AVIF w rozdzielczości wejściowej. Oryginały pozostają bez zmian. Zdjęcia nie wymagają danych o urządzeniu. Eksport obejmuje zdjęcia i klipy MP4 przypisane do punktów oraz dodatkowe zdjęcia wymienione w polu `gallery` projektu. Samodzielny HTML zawiera wszystkie załączniki, a do ich wyświetlenia potrzebna jest przeglądarka obsługująca AVIF. Zawartość można wydobyć z HTML. Nie udostępniaj pliku bez sprawdzenia. Szczegóły opisuje [procedura](WORKFLOW.md#5-dokumentacja-odczytów-i-kontrola-geometrii).
 
+Model z teksturami i rendery z Blendera dołączysz opcją `--scena katalog`. Katalog zawiera `scena.json` oraz obrazy JPEG: tekstury, wypalone światło i rendery. W HTML pojawią się wtedy przyciski Rendery i Schemat. Pomiary nadal pochodzą z pliku JSON.
+
+Scena obejmuje jedno pomieszczenie. Pola pliku `scena.json`:
+
+| Pole | Zawartość |
+|---|---|
+| `version` | 1 |
+| `light`, `lightMax` | obraz wypalonego światła i jasność odpowiadająca bieli |
+| `textures` | nazwa tekstury i plik JPEG |
+| `renders` | lista `file` i `caption` |
+| `parts` | części modelu: `name`, `estimated`, `tex` albo `color` [R, G, B], `normal` [X, Z] do wnętrza dla części znikających razem ze ścianą, inaczej null |
+
+Każda część ma też `pos`, `uv` i `light` (float32) oraz `index` (uint32), zapisane w base64, little-endian. Współrzędne są w mm, w układzie z WORKFLOW.md. Dla części bez tekstury lub bez wypalonego światła wpisz null w `uv` lub `light`.
+
+Na telefonie jeden palec obraca model, a dwa palce powiększają go i przesuwają. Otwórz plik w przeglądarce, bo podgląd plików w telefonie może nie uruchomić modelu.
+
 ## Zakres i rozwój
 
 Wersja 1 obsługuje prostokątne bryły, pionowe ściany równoległe do osi, prostokątne otwory i uskoki z kolejnych odcinków. Rury i łuki przedstawiaj jako obrysy. Generator sprawdza ciągłość zadeklarowanych obwodów i sumy podanych odcinków. Nie potwierdza poprawności odczytu zdjęć. Nierówności i kąty są opisane w raporcie, geometria pozostaje prostokątna. Zweryfikuj dane przed produkcją. Model jest przeznaczony do wnętrz mieszkalnych. Trzymaj początek układu blisko modelu.

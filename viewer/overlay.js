@@ -1,7 +1,7 @@
 let reading
 function select3D(i){
  if(sel)sel.material.emissive.set(0)
- sel=objects[i];quickPick.value=wallFor(i)>=0?String(i):""
+ sel=objects[i];partNote=false;quickPick.value=wallFor(i)>=0?String(i):""
  sel.material.emissive.set(0x176f6f)
  const [n,c,x,y,z,w,h,d,note,k]=data[i]
  const measurable=wallFor(i)>=0

@@ -13,6 +13,7 @@ def viewer(out, rows, meta):
         .replace("AUDIT_PANEL", read("audit.html"))
         .replace("MEASURE_PANEL", read("measure.html"))
         .replace("OVERLAY_JS", read("overlay.js"))
+        .replace("SCENE_JS", read("scene.js"))
     )
     page = page.replace("LICENSE_TEXT", read("three.LICENSE")).replace(
         "THREE_CODE", read("three.min.js")
@@ -218,3 +219,37 @@ def attach_photos(meta, project, folder):
                 if "clip" in item:
                     detail["clip"] = media(item["clip"])
                 detail["photos"] = [photo(f) for f in item.get("photos", [])]
+
+
+def attach_scene(meta, folder):
+    """Embed the textured model with baked light and renders prepared in Blender."""
+    import base64
+
+    root = folder.resolve()
+    scene = json.loads((root / "scena.json").read_text(encoding="utf8"))
+    if scene.get("version") != 1:
+        raise ValueError("Nieobsługiwana wersja sceny")
+
+    def jpeg(filename):
+        path = (root / filename).resolve()
+        if path.parent != root:
+            raise ValueError("Plik sceny poza katalogiem")
+        raw = path.read_bytes()
+        if raw[:3] != b"\xff\xd8\xff":
+            raise ValueError(f"Plik sceny musi być w formacie JPEG: {filename}")
+        return "data:image/jpeg;base64," + base64.b64encode(raw).decode()
+
+    unknown = {p["tex"] for p in scene["parts"] if p["tex"]} - scene["textures"].keys()
+    if unknown:
+        raise ValueError("Brak tekstur sceny: " + ", ".join(sorted(unknown)))
+    images = meta.setdefault("images", [])
+    meta["renders"] = []
+    for entry in scene.get("renders", []):
+        meta["renders"].append([len(images), entry["caption"]])
+        images.append(jpeg(entry["file"]))
+    meta["scene"] = dict(
+        light=jpeg(scene["light"]),
+        lightMax=scene["lightMax"],
+        textures={k: jpeg(f) for k, f in scene["textures"].items()},
+        parts=scene["parts"],
+    )

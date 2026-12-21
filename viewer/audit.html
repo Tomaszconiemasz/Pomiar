@@ -87,7 +87,8 @@ const photoName=id=>sources[id]||'Zdjęcie '+(id+1)
 const pointName=i=>walls[wallFor(i)][0]+' · '+titleOf(i)
 const ownerNames=id=>(photoOwners.get(id)||[]).map(pointName).join(', ')
 const libraryIds=Object.keys(library).map(Number)
-let photoList=[],currentPoint,photoPosition
+renders.forEach(([id,caption],n)=>{library[id]=caption;sources[id]='Render '+(n+1)})
+let rendersOnly=false,photoList=[],currentPoint,photoPosition
 function openPhoto(position){
  photoPosition=position
  const [id,x,y]=photoList[position]
@@ -121,10 +122,13 @@ photoView.onkeydown=e=>{
 }
 libraryBtn.hidden=!libraryIds.length
 libraryBtn.onclick=()=>showGallery()
+rendersBtn.hidden=!renders.length
+rendersBtn.onclick=()=>showGallery(null,true)
 photoSearch.oninput=photoGroup.onchange=renderGallery
-function showGallery(i){
+function showGallery(i,onlyRenders=false){
  currentPoint=i
- photoFilters.hidden=i!=null
+ rendersOnly=onlyRenders
+ photoFilters.hidden=i!=null||rendersOnly
  photoSearch.value=''
  photoGroup.value='all'
  renderGallery()
@@ -134,11 +138,11 @@ function showGallery(i){
 function renderGallery(){
  const entry=details[currentPoint]
  const query=photoSearch.value.trim().toLowerCase()
- photoList=entry?entry.photos||[]:libraryIds.filter(id=>{
+ photoList=rendersOnly?renders.map(([id])=>[id]):entry?entry.photos||[]:libraryIds.filter(id=>{
   if(photoGroup.value!=='all'&&photoOwners.has(id)!==(photoGroup.value==='used'))return false
   return !query||[photoName(id),library[id],ownerNames(id)].join(' ').toLowerCase().includes(query)
  }).map(id=>[id])
- galleryTitle.textContent=entry?pointName(currentPoint):'Galeria · '+photoList.length+' / '+libraryIds.length
+ galleryTitle.textContent=rendersOnly?'Rendery z Blendera':entry?pointName(currentPoint):'Galeria · '+photoList.length+' / '+libraryIds.length
  gallery.replaceChildren()
  if(entry?.clip!=null){
   const button=document.createElement('button')
